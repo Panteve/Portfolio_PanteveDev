@@ -5,7 +5,7 @@
   <h1 id="contacto-titulo" class="sr-only">Contacto</h1>
 
   <aside class="border-b border-line bg-surface-0 p-4 sm:p-5 lg:border-b-0 lg:border-r">
-    <h2 class="label-caps text-[13px]">contactos</h2>
+    <h2 class="label-caps">Contacto</h2>
 
     <div class="mt-4 space-y-4 text-[13px]">
       <div>
@@ -36,7 +36,7 @@
     </div>
 
     <div class="mt-6 border-t border-line pt-4">
-      <p class="label-caps text-[13px] tracking-[0.06em]">encuéntrame-también-en</p>
+      <p class="label-caps">Encuéntrame también en</p>
       <ul class="mt-3 space-y-2">
         @for (link of socials; track link.label) {
           <li>
@@ -55,13 +55,6 @@
     </div>
 
     <div class="mt-6 space-y-3 border-t border-line pt-4 text-[13px] leading-6 text-muted">
-      <!-- TODO(diego): reemplazar /assets/cv.pdf por el CV final. -->
-      <a href="/assets/cv.pdf" download class="btn btn-ghost w-full text-[13px]">
-        <span aria-hidden="true">↓</span>
-        Descargar CV
-        <span class="text-[13px] text-muted">PDF</span>
-      </a>
-
       <p>
         Respondo en
         <span class="text-muted">// TODO(diego): tiempo de respuesta</span>
@@ -80,7 +73,7 @@
       <p class="mx-auto max-w-xl text-[13px] text-muted">// escribe el mensaje y te respondo por correo</p>
       <h2 class="mx-auto mt-3 max-w-xl text-xl font-semibold text-ink sm:text-2xl">Hablemos.</h2>
       <p class="mx-auto mt-2 max-w-xl text-[13px] leading-6 text-muted">
-        Cuéntame del proyecto, la práctica o la idea. Los campos con
+        Cuéntame de la oferta, el proyecto o la idea. Los campos con
         <span class="text-muted">*</span> son obligatorios.
       </p>
 
@@ -93,11 +86,7 @@
       >
         <div>
           <label for="campo-nombre" class="block text-[13px] text-muted">
-            <span class="sr-only">Nombre</span>
-            <span aria-hidden="true">
-              <span class="text-accent">_</span>nombre
-              <span class="text-muted/70">*</span>
-            </span>
+            Nombre <span class="text-muted/70" aria-hidden="true">*</span>
           </label>
           <input
             #nombreInput
@@ -119,11 +108,7 @@
 
         <div>
           <label for="campo-correo" class="block text-[13px] text-muted">
-            <span class="sr-only">Correo</span>
-            <span aria-hidden="true">
-              <span class="text-accent">_</span>correo
-              <span class="text-muted/70">*</span>
-            </span>
+            Correo <span class="text-muted/70" aria-hidden="true">*</span>
           </label>
           <input
             #correoInput
@@ -145,11 +130,7 @@
 
         <div>
           <label for="campo-mensaje" class="block text-[13px] text-muted">
-            <span class="sr-only">Mensaje</span>
-            <span aria-hidden="true">
-              <span class="text-accent">_</span>mensaje
-              <span class="text-muted/70">*</span>
-            </span>
+            Mensaje <span class="text-muted/70" aria-hidden="true">*</span>
           </label>
           <textarea
             #mensajeInput
@@ -171,10 +152,10 @@
         <div class="flex justify-end border-t border-line pt-4">
           <button
             type="submit"
-            class="btn btn-solid-accent text-[13px] disabled:cursor-wait disabled:opacity-60"
+            class="btn btn-solid-accent disabled:cursor-wait disabled:opacity-60"
             [disabled]="estado() === 'enviando'"
           >
-            {{ estado() === 'enviando' ? 'enviando...' : 'enviar-mensaje' }}
+            {{ estado() === 'enviando' ? 'Enviando…' : 'Enviar mensaje' }}
             @if (estado() !== 'enviando') {
               <span aria-hidden="true">→</span>
             }

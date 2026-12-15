@@ -67,7 +67,7 @@ export class ContactoComponent {
   constructor() {
     inject(SeoService).set(
       'Contacto · Diego',
-      'Escríbele a Diego: correo, GitHub y LinkedIn para hablar de proyectos o prácticas.',
+      'Escríbele a Diego: correo, GitHub y LinkedIn para hablar de ofertas de empleo o proyectos.',
     );
 
     this.destroyRef.onDestroy(() => {
