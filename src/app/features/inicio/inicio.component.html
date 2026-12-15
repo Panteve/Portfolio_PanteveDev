@@ -5,24 +5,14 @@
   <div class="min-w-0">
     <p class="text-[13px] text-muted">// hola-mundo</p>
 
-    <p class="mt-6 text-[13px] text-muted">Hola. Soy</p>
-    <h1
-      id="inicio-titulo"
-      class="mt-2 text-[32px] font-bold leading-none tracking-[-0.04em] text-ink sm:text-5xl lg:text-6xl"
-    >
-      <span>{{ profile.firstName }} {{ profile.lastName }}</span
-      ><span class="caret text-accent" aria-hidden="true">_</span>
+    <p class="mt-6 text-[13px] text-muted">Hola, soy</p>
+    <h1 id="inicio-titulo" class="inicio-wordmark mt-2">
+      <span class="sr-only">{{ profile.firstName }} {{ profile.lastName }}, </span>
+      <app-panteve-wordmark />
     </h1>
 
-    <p class="mt-4 text-sm text-accent-2 sm:text-base">
-      <span class="text-muted" aria-hidden="true">&gt;</span> {{ profile.role }}
-    </p>
-    <!-- TODO(diego): confirmar y añadir qué busco. -->
-    <p class="mt-3 max-w-[480px] text-sm leading-6 text-muted">
-      Estudiante de Ingeniería de Software en Bogotá. Construyo aplicaciones web y de escritorio, del
-      diseño a la base de datos.
-    </p>
-    <p class="mt-2 text-[13px] text-muted">{{ profile.city }}</p>
+    <p class="mt-4 max-w-[480px] text-[15px] leading-7 text-muted">{{ intro }}</p>
+    <app-quick-facts class="mt-3 block" [facts]="facts" />
 
     <div
       class="mt-8 max-w-[440px] rounded-md border border-line bg-bg/70 px-4 py-3 font-mono text-[13px] leading-6 sm:text-sm sm:leading-7"
@@ -42,14 +32,10 @@
     </div>
 
     <div class="mt-6 flex flex-wrap gap-2">
-      <a routerLink="/proyectos" class="btn btn-solid-accent focus-ring text-[13px]">
-        ver-proyectos <span aria-hidden="true">→</span>
+      <a routerLink="/proyectos" class="btn btn-solid-accent focus-ring">
+        Ver proyectos <span aria-hidden="true">→</span>
       </a>
-      <a routerLink="/contacto" class="btn btn-ghost focus-ring text-[13px]">contacto</a>
-      <!-- TODO(diego): reemplazar el PDF de ejemplo por el CV definitivo. -->
-      <a href="/assets/cv.pdf" download class="btn btn-ghost focus-ring text-[13px]">
-        Descargar CV
-      </a>
+      <a routerLink="/contacto" class="btn btn-ghost focus-ring">Contacto</a>
     </div>
 
     <div class="mt-8 border-t border-line pt-4">

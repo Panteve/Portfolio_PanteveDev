@@ -5,23 +5,19 @@ export interface SocialLink {
   external: boolean;
 }
 
-// Datos personales. Los TODO(diego) se reemplazan cuando tenga los definitivos.
+// Datos personales.
 export const PROFILE = {
   firstName: 'Diego',
-  // TODO(diego): reemplazar el apellido de ejemplo por el apellido real.
-  lastName: 'Apellido',
+  lastName: 'Rojas',
   // TODO(diego): subir una foto vertical a /assets y poner la ruta aquí.
   photoUrl: '',
-  // TODO(diego): usar el apellido en el identificador de la barra superior.
-  handle: 'diego-apellido',
+  handle: 'diego-panteve',
   // TODO(diego): confirmar el título profesional.
-  role: 'Desarrollador full-stack',
+  role: 'Ingeniero de Software',
   city: 'Bogotá, Colombia',
-  // TODO(diego): correo de contacto definitivo.
-  email: 'diego@correo.com',
-  // TODO(diego): URLs reales de GitHub y LinkedIn.
-  githubUrl: 'https://github.com/TODO',
-  linkedinUrl: 'https://linkedin.com/in/TODO',
+  email: 'diegorojer@gmail.com',
+  githubUrl: 'https://github.com/Panteve',
+  linkedinUrl: 'https://linkedin.com/in/pantevedev/',
 } as const satisfies {
   firstName: string;
   lastName: string;
@@ -43,11 +39,13 @@ export const SOCIAL_LINKS: SocialLink[] = [
 /** Stack que aparece en el inicio, sin porcentajes ni barras. */
 export const STACK: string[] = [
   'Angular',
+  'TypeScript',
+  'Node.js',
   'NestJS',
-  'Prisma',
+  'Django',
   'PostgreSQL',
-  'Godot',
-  'Figma',
+  'Java',
+  'Cypress',
 ];
 
 export interface TimelineItem {
@@ -60,33 +58,38 @@ export const EDUCATION: TimelineItem[] = [
   {
     title: 'Ingeniería de Software',
     subtitle: 'Uniempresarial · Bogotá, Colombia',
-    period: 'en curso',
+    period: '2025 – actualidad',
+  },
+  {
+    title: 'Técnico en Programación y Servicios para la Nube',
+    subtitle: 'SENA',
+    period: '2023 – 2024',
   },
 ];
 
 export const EXPERIENCE: TimelineItem[] = [
   {
-    title: 'RSec',
-    subtitle: 'aprendiz SENA',
-    period: 'mayo – nov 2024',
+    title: 'Entelgy Colombia',
+    subtitle: 'Soporte a procesos de desarrollo de software',
+    period: 'enero – junio 2026',
   },
   {
     title: 'DJS New World',
-    // TODO(diego): cargo real.
-    period: 'temporada 2024-2025',
+    subtitle: 'Temporada de ventas de diciembre',
+    period: 'diciembre 2024, 2025 y 2026',
   },
   {
-    title: 'Entelgy Colombia',
-    // TODO(diego): cargo real.
-    period: 'enero – junio 2026',
+    title: 'RSec',
+    subtitle: 'Aprendiz SENA · soporte e infraestructura',
+    period: 'mayo – noviembre 2024',
   },
 ];
 
 export const INTERESTS: string[] = [
-  'desarrollo de videojuegos (Godot)',
   'automatización de flujos (n8n)',
   'ciberseguridad',
   'diseño de interfaces',
+  'desarrollo de videojuegos (Godot)',
 ];
 
 // Borrador con tono directo. TODO(diego): texto final de la bio.
