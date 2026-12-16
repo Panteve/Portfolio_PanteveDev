@@ -1,134 +1,244 @@
 @if (project(); as project) {
-  <section class="flex-1 bg-editor p-5 sm:p-8 lg:p-10" aria-labelledby="detalle-titulo">
-    <a
-      routerLink="/proyectos"
-      class="inline-flex items-center gap-2 text-[11px] text-muted transition-colors duration-150 hover:text-accent"
-    >
-      <span aria-hidden="true">←</span> volver-a-proyectos
-    </a>
+  <section
+    class="flex-1 bg-editor p-5 sm:p-8 lg:p-10"
+    aria-labelledby="detalle-titulo"
+    [style.--project-rgb]="colorVar()"
+  >
+    <div class="mx-auto max-w-[1100px]">
+      <a
+        routerLink="/proyectos"
+        class="inline-flex items-center gap-2 text-[13px] text-muted transition-colors duration-150 hover:text-accent"
+      >
+        <span aria-hidden="true">←</span> Volver a proyectos
+      </a>
 
-    <div
-      class="mt-6 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between"
-    >
-      <div class="min-w-0">
-        <p class="text-[11px] text-muted">// proyecto · {{ project.id }}</p>
-        <h1
-          id="detalle-titulo"
-          class="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl"
-        >
-          {{ project.name }}
-        </h1>
-        <p class="mt-3 max-w-2xl text-sm leading-7 text-muted">{{ project.summary }}</p>
-      </div>
+      @if (project.banner) {
+        <img
+          [src]="project.banner"
+          [alt]="'Banner de ' + project.name"
+          class="mt-5 h-36 w-full rounded-xl border border-line object-cover sm:h-44"
+        />
+      }
 
-      <div class="flex shrink-0 flex-wrap items-center gap-2">
-        <span [class]="badgeClass()">{{ statusLabel() }}</span>
-        @if (project.featured) {
-          <span class="chip chip-accent">principal</span>
-        }
-      </div>
-    </div>
+      <div
+        class="mt-6 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between"
+      >
+        <div class="min-w-0">
+          <p class="text-[13px] text-muted">// proyecto · {{ project.id }}</p>
+          <h1 id="detalle-titulo" class="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            {{ project.name }}
+          </h1>
+          <p class="mt-3 max-w-2xl text-[15px] leading-7 text-muted">{{ project.summary }}</p>
 
-    <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-      <div class="min-w-0 space-y-8">
-        <section aria-labelledby="problema-titulo">
-          <h2 id="problema-titulo" class="text-[11px] text-muted">// problema</h2>
-          <p class="mt-2 max-w-2xl text-sm leading-7 text-ink">{{ project.problem }}</p>
-        </section>
-
-        <section aria-labelledby="captura-titulo">
-          <h2 id="captura-titulo" class="text-[11px] text-muted">// captura</h2>
-          <div class="mt-2 aspect-[16/9] overflow-hidden rounded-lg border border-line">
-            <app-project-visual [project]="project" />
-          </div>
-          <p class="mt-2 text-[10px] text-muted">// TODO(diego): captura real del proyecto</p>
-        </section>
-
-        @if (project.needsArchitectureDiagram) {
-          <section aria-labelledby="arquitectura-titulo">
-            <h2 id="arquitectura-titulo" class="text-[11px] text-muted">// arquitectura</h2>
-            <div
-              class="mt-2 flex min-h-[140px] items-center justify-center rounded-lg border border-dashed border-line bg-panel px-4 py-8 text-center"
-            >
-              <p class="text-[11px] text-muted">// TODO(diego): diagrama de arquitectura</p>
-            </div>
-          </section>
-        }
-
-        <section aria-labelledby="tecnologias-titulo">
-          <h2 id="tecnologias-titulo" class="text-[11px] text-muted">// tecnologías</h2>
-          @if (project.technologies.length) {
-            <ul class="mt-2 flex flex-wrap gap-1.5">
-              @for (technology of project.technologies; track technology) {
-                <li class="chip chip-accent">{{ technology }}</li>
+          @if (project.demoUrl || project.githubUrl) {
+            <div class="mt-5 flex flex-wrap gap-2">
+              @if (project.demoUrl) {
+                <a [href]="project.demoUrl" target="_blank" rel="noreferrer" class="btn btn-solid-accent focus-ring">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M7 4.5v15l12-7.5-12-7.5Z" />
+                  </svg>
+                  {{ project.demoLabel ?? 'Ver demo' }}
+                </a>
               }
-            </ul>
-          } @else {
-            <p class="mt-2 text-[11px] text-muted">// por definir</p>
+              @if (project.githubUrl) {
+                <a [href]="project.githubUrl" target="_blank" rel="noreferrer" class="btn btn-ghost focus-ring">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+                  </svg>
+                  Ver código
+                </a>
+              }
+            </div>
           }
-        </section>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+          <span [class]="badgeClass()">{{ statusLabel() }}</span>
+          @if (project.featured) {
+            <span class="font-mono text-xs text-accent">· proyecto principal</span>
+          }
+        </div>
       </div>
 
-      <aside class="space-y-5 rounded-md border border-line bg-panel p-4 shadow-[0_18px_40px_-30px_rgba(0,0,0,0.85)] lg:border-l lg:border-line lg:pl-6">
-        <div>
-          <h2 class="label-caps">estado</h2>
-          <p class="mt-1 text-sm text-ink">{{ statusLabel() }}</p>
+      <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div class="min-w-0 space-y-10">
+          <section aria-labelledby="problema-titulo">
+            <h2 id="problema-titulo" class="detail-heading">
+              {{ project.tipo === 'juegos' ? 'De qué trata' : 'El problema' }}
+            </h2>
+            <p class="mt-3 max-w-2xl text-[15px] leading-7 text-ink/90">{{ project.problem }}</p>
+          </section>
+
+          @if (project.gallery?.length) {
+            <section aria-labelledby="galeria-titulo">
+              <h2 id="galeria-titulo" class="detail-heading">Capturas</h2>
+              <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                @for (shot of project.gallery; track shot.src; let i = $index) {
+                  <li>
+                    <button
+                      type="button"
+                      class="group block w-full text-left focus-ring rounded-lg"
+                      [attr.aria-label]="'Ampliar captura: ' + shot.caption"
+                      (click)="openShot(i)"
+                    >
+                      <span class="block overflow-hidden rounded-lg border border-line">
+                        <img
+                          [src]="shot.src"
+                          [alt]="shot.caption"
+                          loading="lazy"
+                          class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                        />
+                      </span>
+                      <span class="mt-1.5 block text-xs leading-5 text-muted">{{ shot.caption }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
+          } @else if (project.imageUrl) {
+            <section aria-labelledby="captura-titulo">
+              <h2 id="captura-titulo" class="detail-heading">Captura</h2>
+              <div class="mt-3 aspect-video max-w-md overflow-hidden rounded-lg border border-line">
+                <app-project-visual [project]="project" />
+              </div>
+            </section>
+          }
+
+          @if (project.content?.length) {
+            <section aria-labelledby="contenido-titulo">
+              <h2 id="contenido-titulo" class="detail-heading">{{ project.contentTitle ?? 'Funciones' }}</h2>
+              <ol class="mt-3 grid gap-3 sm:grid-cols-2">
+                @for (item of project.content; track item.title; let i = $index) {
+                  <li class="relative overflow-hidden rounded-lg border border-line bg-panel p-4">
+                    <span class="detail-accent-bar absolute inset-y-0 left-0 w-0.5" aria-hidden="true"></span>
+                    <div class="flex items-baseline justify-between gap-3">
+                      <h3 class="text-[15px] font-semibold text-ink">
+                        <span class="detail-accent mr-1.5 font-mono text-xs">{{ (i + 1).toString().padStart(2, '0') }}</span>
+                        {{ item.title }}
+                      </h3>
+                      @if (item.meta) {
+                        <span class="detail-accent shrink-0 font-mono text-xs">{{ item.meta }}</span>
+                      }
+                    </div>
+                    <p class="mt-1.5 text-sm leading-6 text-muted">{{ item.text }}</p>
+                  </li>
+                }
+              </ol>
+            </section>
+          }
+
+          @if (project.technical?.length) {
+            <section aria-labelledby="tecnico-titulo">
+              <h2 id="tecnico-titulo" class="detail-heading">Detalles técnicos</h2>
+              <ul class="mt-3 space-y-2.5">
+                @for (item of project.technical; track item) {
+                  <li class="flex gap-3 text-[15px] leading-7 text-ink/90">
+                    <span class="detail-dot mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden="true"></span>
+                    <span>{{ item }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (project.architecture; as architecture) {
+            <section aria-labelledby="arquitectura-titulo">
+              <h2 id="arquitectura-titulo" class="detail-heading">Arquitectura</h2>
+              <div class="mt-3 rounded-lg border border-line bg-panel p-4 sm:p-5">
+                <app-architecture-diagram [nodes]="architecture" [color]="project.color" />
+              </div>
+            </section>
+          }
+
+          <section aria-labelledby="tecnologias-titulo">
+            <h2 id="tecnologias-titulo" class="detail-heading">Tecnologías</h2>
+            @if (project.technologies.length) {
+              <ul class="mt-3 flex flex-wrap gap-1.5">
+                @for (technology of project.technologies; track technology) {
+                  <li class="detail-chip inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium text-ink">
+                    <app-tech-icon class="detail-accent" [name]="technology" [size]="14" />
+                    {{ technology }}
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="mt-3 text-[13px] text-muted">// por definir</p>
+            }
+          </section>
         </div>
 
-        <div>
-          <h2 class="label-caps">enlaces</h2>
-          <div class="mt-2 flex flex-col items-start gap-2">
-            @if (project.githubUrl) {
-              <a
-                [href]="project.githubUrl"
-                target="_blank"
-                rel="noreferrer"
-                class="btn btn-ghost justify-start"
-              >
-                github <span aria-hidden="true">↗</span>
-              </a>
-            } @else {
-              <span class="text-[11px] text-muted">// github: pendiente</span>
-            }
+        <aside class="h-fit space-y-5 rounded-xl border border-line bg-panel p-5 lg:sticky lg:top-16">
+          @if (project.facts?.length) {
+            <dl class="space-y-3">
+              @for (fact of project.facts; track fact.label) {
+                <div>
+                  <dt class="label-caps">{{ fact.label }}</dt>
+                  <dd class="mt-0.5 text-sm text-ink">{{ fact.value }}</dd>
+                </div>
+              }
+            </dl>
+          }
 
-            @if (project.demoUrl) {
-              <a
-                [href]="project.demoUrl"
-                target="_blank"
-                rel="noreferrer"
-                class="btn btn-ghost justify-start"
-              >
-                demo <span aria-hidden="true">↗</span>
-              </a>
-            } @else {
-              <span class="text-[11px] text-muted">// demo: pendiente</span>
-            }
+          <div [class.border-t]="project.facts?.length" [class.border-line]="project.facts?.length" [class.pt-4]="project.facts?.length">
+            <p class="label-caps">Estado</p>
+            <p class="mt-0.5 text-sm" [class]="badgeClass()">{{ statusLabel() }}</p>
+            <p class="mt-3 label-caps">Origen</p>
+            <p class="mt-0.5 text-sm capitalize text-ink">{{ project.origen }} · {{ project.anio }}</p>
           </div>
-        </div>
 
-        <div class="rounded-md border border-line bg-panel p-3">
-          <p class="text-[10px] leading-5 text-muted">
-            // si quieres saber más de este proyecto, escríbeme.
-          </p>
-          <a
-            routerLink="/contacto"
-            class="mt-2 inline-block text-[11px] text-accent transition-colors hover:underline"
-          >
-            preguntar por este proyecto →
-          </a>
-        </div>
-      </aside>
+          @if (!project.demoUrl || !project.githubUrl) {
+            <div class="space-y-1 border-t border-line pt-4 text-[13px] text-muted">
+              @if (!project.githubUrl) {
+                <p>// código: pendiente</p>
+              }
+              @if (!project.demoUrl) {
+                <p>// demo: pendiente</p>
+              }
+            </div>
+          }
+
+          <div class="border-t border-line pt-4">
+            <p class="text-xs leading-5 text-muted">¿Quieres saber más de este proyecto?</p>
+            <a routerLink="/contacto" class="mt-1 inline-block text-[13px] text-accent transition-colors hover:underline">
+              Escríbeme →
+            </a>
+          </div>
+        </aside>
+      </div>
     </div>
   </section>
+
+  @if (activeShot(); as shot) {
+    <div
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/85 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="shot.caption"
+      (click)="closeShot()"
+    >
+      <img
+        [src]="shot.src"
+        [alt]="shot.caption"
+        class="max-h-[80vh] max-w-full rounded-lg border border-white/10 shadow-2xl"
+        (click)="$event.stopPropagation()"
+      />
+      <p class="text-sm text-white/80">{{ shot.caption }}</p>
+      <div class="flex gap-2" (click)="$event.stopPropagation()">
+        <button type="button" class="btn btn-ghost text-white" aria-label="Captura anterior" (click)="stepShot(-1)">←</button>
+        <button type="button" class="btn btn-ghost text-white" (click)="closeShot()">Cerrar</button>
+        <button type="button" class="btn btn-ghost text-white" aria-label="Captura siguiente" (click)="stepShot(1)">→</button>
+      </div>
+    </div>
+  }
 } @else {
   <section class="flex min-h-[420px] flex-1 flex-col items-center justify-center gap-3 bg-editor p-8 text-center">
-    <p class="text-[11px] text-muted">// 404 · proyecto no encontrado</p>
+    <p class="text-[13px] text-muted">// 404 · proyecto no encontrado</p>
     <h1 class="text-xl font-semibold text-ink">Ese proyecto no existe</h1>
     <p class="max-w-sm text-xs leading-6 text-muted">
       Puede que el enlace esté mal escrito o que el proyecto ya no esté publicado.
     </p>
     <a routerLink="/proyectos" class="btn btn-accent mt-2">
-      <span aria-hidden="true">←</span> volver-a-proyectos
+      <span aria-hidden="true">←</span> Volver a proyectos
     </a>
   </section>
 }
