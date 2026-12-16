@@ -180,6 +180,42 @@
 }
 
 @layer components {
+  .contact-gradient-line {
+    @apply pointer-events-none absolute inset-x-0 -bottom-px h-px;
+    background: linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent-2)), rgb(var(--warm)) 85%, transparent);
+    opacity: 0.7;
+  }
+
+  .contact-glow {
+    @apply pointer-events-none absolute rounded-full;
+    filter: blur(40px);
+  }
+
+  .contact-glow-a {
+    top: -8rem;
+    right: -6rem;
+    width: 26rem;
+    height: 26rem;
+    background: radial-gradient(circle, rgb(var(--accent) / 0.34), transparent 65%);
+  }
+
+  .contact-glow-b {
+    bottom: -10rem;
+    left: 10%;
+    width: 30rem;
+    height: 30rem;
+    background: radial-gradient(circle, rgb(var(--accent-2) / 0.3), transparent 65%);
+  }
+
+  [data-theme='light'] .contact-glow-a,
+  [data-theme='light'] .contact-glow-b {
+    opacity: 0.55;
+  }
+
+  .contact-icon {
+    @apply mt-0.5 inline-flex shrink-0;
+  }
+
   .tab-link {
     @apply relative flex h-full items-center border-l border-line px-4 text-[13px] text-muted transition-colors duration-150 hover:bg-ink/5 hover:text-ink;
   }

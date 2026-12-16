@@ -22,6 +22,13 @@ import { ContactoService } from './contacto.service';
 
 type FieldName = 'nombre' | 'correo' | 'mensaje';
 type EstadoEnvio = 'inactivo' | 'enviando' | 'ok' | 'error';
+type Tema = 'empleo' | 'proyecto' | 'otro';
+
+const TEMAS: { value: Tema; label: string; symbol: string; symbolClass: string; active: string; placeholder: string }[] = [
+  { value: 'empleo', label: 'Oferta de empleo', symbol: '>', symbolClass: 'text-accent', active: 'border-accent/60 bg-accent/10 text-ink', placeholder: 'el cargo, la empresa y cómo es el proceso...' },
+  { value: 'proyecto', label: 'Proyecto', symbol: '{}', symbolClass: 'text-accent-2', active: 'border-accent-2/60 bg-accent-2/10 text-ink', placeholder: 'qué quieres construir y para cuándo...' },
+  { value: 'otro', label: 'Otra cosa', symbol: '#', symbolClass: 'text-warm', active: 'border-warm/60 bg-warm/10 text-ink', placeholder: 'qué tienes en mente...' },
+];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,7 +48,12 @@ function requiredTrimmed(control: AbstractControl): ValidationErrors | null {
 })
 export class ContactoComponent {
   protected readonly profile = PROFILE;
-  protected readonly socials = SOCIAL_LINKS;
+  protected readonly profileLinks = SOCIAL_LINKS.filter((link) => link.external).map((link) => ({
+    ...link,
+    display: link.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
+  }));
+  protected readonly temas = TEMAS;
+  protected readonly tema = signal<Tema>('empleo');
   protected readonly contactEmail = CONTACT_EMAIL;
 
   private readonly formBuilder = inject(FormBuilder);
@@ -75,6 +87,10 @@ export class ContactoComponent {
         window.clearTimeout(this.copyTimer);
       }
     });
+  }
+
+  protected placeholderMensaje(): string {
+    return TEMAS.find((item) => item.value === this.tema())?.placeholder ?? '';
   }
 
   protected showError(field: FieldName): boolean {
@@ -119,7 +135,7 @@ export class ContactoComponent {
     const resultado = await this.contactoService.enviar({
       nombre: nombre.trim(),
       correo: correo.trim(),
-      mensaje: mensaje.trim(),
+      mensaje: `[${TEMAS.find((item) => item.value === this.tema())?.label}]\n\n${mensaje.trim()}`,
       website,
     });
 

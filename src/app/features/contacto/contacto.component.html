@@ -4,76 +4,111 @@
 >
   <h1 id="contacto-titulo" class="sr-only">Contacto</h1>
 
-  <aside class="border-b border-line bg-surface-0 p-4 sm:p-5 lg:border-b-0 lg:border-r">
+  <aside class="order-2 border-t border-line bg-surface-0/50 backdrop-blur-sm p-4 sm:p-5 lg:order-none lg:border-r lg:border-t-0">
     <h2 class="label-caps">Contacto</h2>
 
-    <div class="mt-4 space-y-4 text-[13px]">
-      <div>
-        <p class="text-muted">correo</p>
-        <div class="mt-1 flex flex-wrap items-center gap-2">
+    <ul class="mt-4 space-y-4 text-[13px]">
+      <li class="flex gap-3">
+        <span class="contact-icon text-accent" aria-hidden="true">
+          <app-icon name="mail" [size]="15" />
+        </span>
+        <div class="min-w-0">
+          <p class="text-muted">correo</p>
           <a
             [href]="'mailto:' + contactEmail"
-            class="break-all text-[13px] text-ink underline decoration-accent/50 underline-offset-2 transition-colors hover:decoration-accent"
+            class="mt-0.5 block break-all text-ink underline decoration-accent/50 underline-offset-2 transition-colors hover:decoration-accent"
           >
             {{ contactEmail }}
           </a>
           <button
             type="button"
-            class="focus-ring min-w-[68px] shrink-0 rounded border border-line px-2 py-0.5 text-[13px] text-muted transition-colors duration-150 hover:border-accent/40 hover:text-ink"
+            class="focus-ring mt-2 inline-flex items-center gap-1.5 rounded border border-line px-2 py-0.5 text-[13px] text-muted transition-colors duration-150 hover:border-accent/40 hover:text-ink"
+            [class.text-green]="copied()"
             [attr.aria-label]="copied() ? 'Correo copiado' : 'Copiar correo'"
             (click)="copyEmail()"
           >
-            {{ copied() ? 'Copiado' : 'Copiar' }}
+            @if (copied()) {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 12 5 5L20 7" />
+              </svg>
+              Copiado
+            } @else {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="12" height="12" rx="2" />
+                <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+              </svg>
+              Copiar
+            }
           </button>
           <span class="sr-only" aria-live="polite">{{ copied() ? 'Correo copiado' : '' }}</span>
         </div>
-      </div>
+      </li>
 
-      <div>
-        <p class="text-muted">ciudad</p>
-        <p class="mt-0.5 text-[13px] text-ink">{{ profile.city }}</p>
-      </div>
-    </div>
+      <li class="flex gap-3">
+        <span class="contact-icon text-accent-2" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+            <circle cx="12" cy="9.5" r="2.5" />
+          </svg>
+        </span>
+        <div>
+          <p class="text-muted">ciudad</p>
+          <p class="mt-0.5 text-ink">{{ profile.city }}</p>
+        </div>
+      </li>
+
+      <li class="flex gap-3">
+        <span class="contact-icon text-green" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7" width="18" height="13" rx="2" />
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" />
+          </svg>
+        </span>
+        <div>
+          <p class="text-muted">estado</p>
+          <p class="mt-0.5 text-green">En búsqueda de empleo</p>
+        </div>
+      </li>
+    </ul>
 
     <div class="mt-6 border-t border-line pt-4">
       <p class="label-caps">Encuéntrame también en</p>
       <ul class="mt-3 space-y-2">
-        @for (link of socials; track link.label) {
+        @for (link of profileLinks; track link.label) {
           <li>
             <a
               [href]="link.url"
-              [attr.target]="link.external ? '_blank' : null"
-              [attr.rel]="link.external ? 'noreferrer' : null"
-              class="inline-flex items-center gap-2 text-[13px] text-ink transition-colors duration-150 hover:underline"
+              target="_blank"
+              rel="noreferrer"
+              class="group flex items-center gap-3 rounded-md border border-line px-3 py-2 text-[13px] transition-colors duration-150 hover:border-accent/40 hover:bg-accent/5"
             >
-              <app-icon [name]="link.icon" [size]="14" />
-              {{ link.label }}
+              <app-icon [name]="link.icon" [size]="16" class="text-muted transition-colors group-hover:text-accent" />
+              <span class="min-w-0 flex-1">
+                <span class="block text-ink">{{ link.label }}</span>
+                <span class="block truncate text-xs text-muted">{{ link.display }}</span>
+              </span>
+              <span class="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden="true">↗</span>
             </a>
           </li>
         }
       </ul>
     </div>
-
-    <div class="mt-6 space-y-3 border-t border-line pt-4 text-[13px] leading-6 text-muted">
-      <p>
-        Respondo en
-        <span class="text-muted">// TODO(diego): tiempo de respuesta</span>
-      </p>
-      <p>Solo uso tus datos para responderte.</p>
-    </div>
   </aside>
 
-  <div class="editor-window min-w-0 bg-surface">
-    <div class="flex items-center justify-between gap-2 border-b border-line bg-surface-2 px-4 py-2">
+  <div class="editor-window relative order-1 min-w-0 overflow-hidden bg-surface/35 lg:order-none">
+    <span class="contact-glow contact-glow-a" aria-hidden="true"></span>
+    <span class="contact-glow contact-glow-b" aria-hidden="true"></span>
+    <div class="relative flex items-center justify-between gap-2 border-b border-line bg-surface-2/70 px-4 py-2">
+      <span class="contact-gradient-line" aria-hidden="true"></span>
       <p class="text-[13px] text-muted"><span class="text-accent">contacto</span>.ts</p>
       <span class="text-[13px] text-muted">TypeScript · UTF-8</span>
     </div>
 
-    <div class="p-5 sm:p-8">
+    <div class="relative p-5 sm:p-8">
       <p class="mx-auto max-w-xl text-[13px] text-muted">// escribe el mensaje y te respondo por correo</p>
-      <h2 class="mx-auto mt-3 max-w-xl text-xl font-semibold text-ink sm:text-2xl">Hablemos.</h2>
+      <h2 class="mx-auto mt-3 max-w-xl text-xl font-semibold text-ink sm:text-2xl">Hablemos<span class="text-accent">.</span></h2>
       <p class="mx-auto mt-2 max-w-xl text-[13px] leading-6 text-muted">
-        Cuéntame de la oferta, el proyecto o la idea. Los campos con
+        Cuéntame de la oferta, el proyecto o la idea y te respondo por correo. Los campos con
         <span class="text-muted">*</span> son obligatorios.
       </p>
 
@@ -84,6 +119,25 @@
         (ngSubmit)="send()"
         novalidate
       >
+        <fieldset>
+          <legend class="block text-[13px] text-muted">¿De qué se trata?</legend>
+          <div class="mt-1.5 flex flex-wrap gap-2">
+            @for (option of temas; track option.value) {
+              <button
+                type="button"
+                class="focus-ring inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-[13px] transition-colors duration-150"
+                [class]="tema() === option.value ? option.active : 'border-line text-muted hover:border-accent/40 hover:text-ink'"
+                [attr.aria-pressed]="tema() === option.value"
+                (click)="tema.set(option.value)"
+              >
+                <span [class]="option.symbolClass" aria-hidden="true">{{ option.symbol }}</span>
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <div class="grid gap-5 sm:grid-cols-2">
         <div>
           <label for="campo-nombre" class="block text-[13px] text-muted">
             Nombre <span class="text-muted/70" aria-hidden="true">*</span>
@@ -128,6 +182,8 @@
           }
         </div>
 
+        </div>
+
         <div>
           <label for="campo-mensaje" class="block text-[13px] text-muted">
             Mensaje <span class="text-muted/70" aria-hidden="true">*</span>
@@ -137,7 +193,7 @@
             id="campo-mensaje"
             formControlName="mensaje"
             rows="5"
-            placeholder="qué tienes en mente..."
+            [attr.placeholder]="placeholderMensaje()"
             required
             class="field field-inset mt-1.5 resize-y"
             [class.field-invalid]="showError('mensaje')"
@@ -149,7 +205,14 @@
           }
         </div>
 
-        <div class="flex justify-end border-t border-line pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <p class="inline-flex items-center gap-1.5 text-[13px] text-muted">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            Solo uso tus datos para responderte.
+          </p>
           <button
             type="submit"
             class="btn btn-solid-accent disabled:cursor-wait disabled:opacity-60"
