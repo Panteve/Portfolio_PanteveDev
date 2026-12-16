@@ -1,6 +1,6 @@
 export type ProjectStatus = 'terminado' | 'en-desarrollo' | 'en-pausa';
-export type ProjectType = 'web' | 'escritorio' | 'movil' | 'juegos' | 'diseno';
-export type ProjectOrigin = 'personal' | 'académico' | 'laboral';
+export type ProjectType = 'web' | 'escritorio' | 'movil' | 'juegos' | 'diseno' | 'ia';
+export type ProjectOrigin = 'personal' | 'académico' | 'laboral' | 'convocatoria';
 export type ProjectColor = 'accent' | 'orange' | 'accent-2' | 'green' | 'cyan' | 'teal';
 
 export interface Project {
@@ -81,6 +81,7 @@ export const PROJECT_TYPES: ProjectTypeOption[] = [
   { value: 'movil', label: 'Móvil' },
   { value: 'juegos', label: 'Juegos' },
   { value: 'diseno', label: 'Diseño' },
+  { value: 'ia', label: 'IA y datos' },
 ];
 
 export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
@@ -89,6 +90,7 @@ export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
   movil: 'Móvil',
   juegos: 'Juegos',
   diseno: 'Diseño',
+  ia: 'IA y datos',
 };
 
 export const PROJECTS: Project[] = [
@@ -124,23 +126,50 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: 'sistema-rag',
-    name: 'Sistema RAG',
+    id: 'polaris-codefest',
+    name: 'Polaris · CODEFEST AD ASTRA',
     code: 'RAG',
     summary:
-      'Sistema de generación aumentada por recuperación. La definición del alcance sigue en progreso.',
-    // TODO(diego): completar descripción y tecnologías.
-    problem: '// TODO(diego): describir el problema que resuelve el sistema RAG.',
-    technologies: [],
-    // TODO(diego): confirmar tipo, origen y año.
-    tipo: 'web',
-    status: 'en-desarrollo',
-    // TODO(diego): confirmar color, origen y año.
+      'Sistema de recuperación híbrido (semántico + léxico) para el CODEFEST AD ASTRA 2026 de Uniandes y la Fuerza Aeroespacial Colombiana: encuentra los documentos y fragmentos más relevantes para preguntas en español, inglés y portugués.',
+    problem:
+      'En la Etapa 1 había que construir la base de conocimiento de un futuro asistente. A partir de unos 1.700 documentos en PDF, JSON, CSV, imágenes y mapas, el sistema debía devolver para cada pregunta los 10 fragmentos y los 3 documentos más relevantes, con trazabilidad hasta el archivo de origen. Las bases prohibían usar modelos generativos, así que todo se resolvía con encoders, búsqueda y metadata. Coordiné al equipo: definía qué íbamos a construir y cómo, teniendo en cuenta las propuestas de todos.',
+    technologies: ['Python', 'FAISS', 'BGE-M3', 'BM25', 'Sentence Transformers', 'Node.js'],
+    tipo: 'ia',
+    status: 'terminado',
     color: 'teal',
-    origen: 'personal',
+    origen: 'convocatoria',
     anio: 2026,
-    // TODO(diego): imagen o diagrama del sistema.
     imageUrl: '',
+    githubUrl: 'https://github.com/Panteve/Polaris_Codefest_Etapa_1',
+    architecture: [
+      { label: 'Chunking', detail: 'PDF · JSON · CSV · OCR' },
+      { label: 'BGE-M3', detail: 'embeddings 1.024' },
+      { label: 'FAISS + BM25', detail: 'semántico · léxico' },
+      { label: 'RRF', detail: 'fusión 75 / 25' },
+      { label: 'Reranker', detail: 'MMR · top 10 · top 3' },
+    ],
+    facts: [
+      { label: 'Convocatoria', value: 'CODEFEST AD ASTRA 2026 · Etapa 1' },
+      { label: 'Organizan', value: 'Uniandes · Fuerza Aeroespacial Colombiana' },
+      { label: 'Corpus', value: '1.719 documentos · 381.908 fragmentos' },
+      { label: 'Idiomas', value: 'Español, inglés y portugués' },
+      { label: 'Equipo', value: '4 personas' },
+      { label: 'Mi rol', value: 'Líder de desarrollo' },
+    ],
+    contentTitle: 'Cómo funciona',
+    content: [
+      { title: 'Preparación', text: 'Cada formato se trata distinto: los PDF se fragmentan respetando oraciones y tablas, los JSON con late chunking, cada fila de un CSV es un fragmento con sus columnas y las imágenes aportan su texto OCR.' },
+      { title: 'Embeddings', text: 'BGE-M3 convierte cada fragmento y cada pregunta en un vector normalizado de 1.024 dimensiones, con el mismo criterio para los tres idiomas.' },
+      { title: 'Búsqueda híbrida', text: 'FAISS trae 100 candidatos por significado y BM25 otros 100 por palabras exactas. Se combinan con Reciprocal Rank Fusion (75 % semántico, 25 % léxico).' },
+      { title: 'Reordenamiento', text: 'Un cross-encoder (bge-reranker-v2-m3) puntúa cada par pregunta-fragmento, se eliminan duplicados y MMR elige 10 fragmentos variados; de ellos salen los 3 documentos.' },
+    ],
+    technical: [
+      'Metadata en JSON Lines alineada línea a línea con el índice FAISS, para pasar de una posición del vector al doc_id, chunk_id y texto exactos.',
+      'Comparamos la configuración final contra el encoder IBM Granite y contra el corpus sin solapamiento, usando un ground truth propio y las métricas nDCG@10 y F1@3.',
+      'Deduplicación por chunk_id, por texto normalizado y por similitud coseno de 0,90 o más, antes de aplicar MMR (λ = 0,7).',
+      'El generador verifica que el índice BM25 y FAISS correspondan a la misma metadata (conteo y hash SHA-256) antes de responder.',
+      'Visor local en Node.js para comparar lado a lado los resultados de cada configuración y versión del recuperador.',
+    ],
   },
   {
     id: 'aimlabs-godot',
@@ -252,6 +281,8 @@ const MAIN_TECHNOLOGY_NAMES = new Set([
   'Godot',
   'Android',
   'Figma',
+  'Python',
+  'FAISS',
 ]);
 
 /** Tecnologías principales presentes en los proyectos, con cuántas veces aparecen. */

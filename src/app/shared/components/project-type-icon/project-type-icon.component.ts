@@ -30,6 +30,11 @@ import type { ProjectType } from '../../../data/projects';
           <rect x="7" y="2" width="10" height="20" rx="2" />
           <path d="M11 18h2" />
         }
+        @case ('ia') {
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+          <rect x="7" y="7" width="10" height="10" rx="2" />
+          <path d="M10 10h4v4h-4z" />
+        }
         @case ('diseno') {
           <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
         }

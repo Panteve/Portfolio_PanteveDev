@@ -78,6 +78,10 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
           <circle cx="9.5" cy="13" r="0.7" fill="currentColor" stroke="none" />
           <circle cx="14.5" cy="13" r="0.7" fill="currentColor" stroke="none" />
         }
+        @case ('python') {
+          <path d="M12 3c-3 0-4.5 1.2-4.5 3v2.5H12v1H6C4.3 9.5 3 11 3 13.5S4.3 17.5 6 17.5h1.5V15c0-1.7 1.3-3 3-3h4c1.4 0 2.5-1.1 2.5-2.5V6c0-1.8-1.7-3-5-3Z" />
+          <path d="M12 21c3 0 4.5-1.2 4.5-3v-2.5H12v-1h6c1.7 0 3-1.5 3-4s-1.3-4-3-4h-1.5V9c0 1.7-1.3 3-3 3h-4C8.1 12 7 13.1 7 14.5V18c0 1.8 1.7 3 5 3Z" />
+        }
         @case ('uxui') {
           <path d="m4 20 4-1 9-9-3-3-9 9-1 4Z" />
           <path d="m14 7 3 3" />
