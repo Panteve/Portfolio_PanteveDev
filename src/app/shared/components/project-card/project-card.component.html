@@ -7,56 +7,118 @@
     class="project-card-topline pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5"
     aria-hidden="true"
   ></span>
+  <span class="project-card-glow pointer-events-none absolute inset-0" aria-hidden="true"></span>
 
-  <div
-    class="relative w-full overflow-hidden border-b border-line"
-    [ngClass]="
-      project().featured
-        ? 'aspect-[16/7] lg:aspect-auto lg:w-[52%] lg:shrink-0 lg:border-b-0 lg:border-r'
-        : 'aspect-[16/7]'
-    "
-  >
-    <app-project-visual [project]="project()" />
-  </div>
+  @if (project().imageUrl) {
+    <!-- Con captura: se muestra la imagen. -->
+    <div
+      class="relative w-full overflow-hidden border-b border-line"
+      [ngClass]="
+        project().featured
+          ? 'aspect-[16/7] lg:aspect-auto lg:w-[52%] lg:shrink-0 lg:border-b-0 lg:border-r'
+          : 'h-40 sm:h-44'
+      "
+    >
+      <app-project-visual [project]="project()" />
+    </div>
+  } @else if (project().featured && project().architecture; as architecture) {
+    <!-- Proyecto principal sin captura: mini diagrama de arquitectura. -->
+    <div
+      class="project-header-tint relative flex w-full flex-col justify-center gap-4 border-b border-line p-5 lg:w-[52%] lg:shrink-0 lg:border-b-0 lg:border-r"
+    >
+      <div class="flex items-center gap-3">
+        <span class="project-icon flex shrink-0 items-center justify-center" aria-hidden="true">
+          <app-project-type-icon [type]="project().tipo" [size]="22" />
+        </span>
+        <div class="min-w-0">
+          <p class="font-mono text-xs text-muted">{{ project().code }}.proj</p>
+          <p class="project-accent text-xs">{{ typeLabel() }} · arquitectura</p>
+        </div>
+      </div>
+      <app-architecture-diagram [nodes]="architecture" [color]="project().color" />
+    </div>
+  } @else {
+    <!-- Sin captura: encabezado compacto con ícono del tipo. -->
+    <div class="project-header-tint relative flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
+      <span class="project-icon flex shrink-0 items-center justify-center" aria-hidden="true">
+        <app-project-type-icon [type]="project().tipo" [size]="22" />
+      </span>
+      <div class="min-w-0">
+        <p class="font-mono text-xs text-muted">{{ project().code }}.proj</p>
+        <p class="project-accent text-xs">{{ typeLabel() }}</p>
+      </div>
+    </div>
+  }
 
   <div class="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-    <div class="flex items-start justify-between gap-3">
-      <h3 class="text-sm font-medium leading-6">
-        <span class="project-accent">proyecto {{ indexLabel() }}</span>
-        <span class="text-muted"> // </span>
-        <span class="text-ink">{{ project().name }}</span>
+    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <h3 class="text-base font-semibold leading-6 text-ink">
+        <span class="project-accent font-mono text-xs font-normal">{{ indexLabel() }}</span>
+        {{ project().name }}
       </h3>
       <span [class]="statusClass()">{{ statusLabel() }}</span>
     </div>
 
-    <p class="text-[13px] leading-6 text-muted">{{ project().summary }}</p>
+    <p class="text-sm leading-6 text-muted">{{ project().summary }}</p>
 
-    <div class="flex flex-wrap gap-1.5">
+    <ul class="flex flex-wrap gap-1.5" [attr.aria-label]="'Tecnologías de ' + project().name">
       @for (technology of project().technologies.slice(0, 4); track technology) {
-        <span class="chip">{{ technology }}</span>
+        <li class="tech-chip inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-ink">
+          <app-tech-icon class="tech-chip-icon" [name]="technology" [size]="13" />
+          {{ technology }}
+        </li>
       } @empty {
-        <span class="text-[13px] text-muted">// tecnologías por definir</span>
+        <li class="text-[13px] text-muted">// tecnologías por definir</li>
       }
       @if (project().technologies.length > 4) {
-        <span class="chip">+{{ project().technologies.length - 4 }}</span>
+        <li
+          class="tech-chip inline-flex items-center rounded-md px-2 py-1 font-mono text-xs text-muted"
+          [title]="project().technologies.slice(4).join(', ')"
+        >
+          +{{ project().technologies.length - 4 }}
+        </li>
       }
-    </div>
+    </ul>
 
     <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-      <span class="whitespace-nowrap text-[13px] text-muted">
-        {{ project().origen }} <span aria-hidden="true">·</span> {{ project().anio }}
-      </span>
-      <span
-        class="project-card-cta btn btn-ghost ml-auto whitespace-nowrap text-[13px]"
-      >
-        ver-proyecto <span aria-hidden="true">→</span>
+      <div class="flex items-center gap-3 text-[13px] text-muted">
+        <span class="inline-flex items-center gap-1.5">
+          @if (project().origen === 'académico') {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 10-10-5L2 10l10 5 10-5Z" />
+              <path d="M6 12v5c3 2 9 2 12 0v-5" />
+            </svg>
+          } @else if (project().origen === 'laboral') {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="7" width="18" height="13" rx="2" />
+              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+          } @else {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-3.3 3.6-6 8-6s8 2.7 8 6" />
+            </svg>
+          }
+          <span class="capitalize">{{ project().origen }}</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M3 10h18M8 3v4M16 3v4" />
+          </svg>
+          {{ project().anio }}
+        </span>
+      </div>
+      <span class="project-card-cta ml-auto inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium">
+        Ver proyecto
+        <span class="project-card-arrow" aria-hidden="true">→</span>
       </span>
     </div>
   </div>
 
   <a
     [routerLink]="['/proyectos', project().id]"
-    [attr.aria-label]="'ver-proyecto: ' + project().name"
+    [attr.aria-label]="'Ver proyecto: ' + project().name"
     class="project-card-link absolute inset-0 z-10 rounded-lg"
   ></a>
 </article>

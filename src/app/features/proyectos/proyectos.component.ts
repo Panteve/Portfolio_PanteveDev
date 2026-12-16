@@ -8,9 +8,9 @@ import {
   ProjectType,
   TECHNOLOGIES,
 } from '../../data/projects';
+import { TechFiltersComponent } from './components/tech-filters/tech-filters.component';
 import { ProjectCardComponent } from '../../shared/components/project-card/project-card.component';
 import { CursorGlowDirective } from '../../shared/directives/cursor-glow.directive';
-import { TechFiltersComponent } from './components/tech-filters/tech-filters.component';
 
 @Component({
   selector: 'app-proyectos',
@@ -95,7 +95,7 @@ export class ProyectosComponent {
   constructor() {
     inject(SeoService).set(
       'Proyectos · Diego',
-      'Proyectos de Diego: POS multisucursal, juego de puntería en Godot, app de gimnasio y más.',
+      'Proyectos de Diego Rojas: POS multisucursal, sistema RAG y juegos en Godot hechos en equipo.',
     );
   }
 

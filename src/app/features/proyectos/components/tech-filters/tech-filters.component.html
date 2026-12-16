@@ -1,84 +1,118 @@
-<div class="space-y-4">
-  <section class="space-y-2">
-    <div class="flex items-center justify-between gap-2">
-      <p class="label-caps text-[13px]">tipo</p>
-      @if (activeTypes().length || active().length) {
-        <button
-          type="button"
-          class="text-[13px] text-muted underline-offset-2 transition-colors duration-150 hover:text-ink hover:underline"
-          (click)="clear.emit()"
-        >
-          limpiar
-        </button>
+<div class="space-y-5">
+  <div class="flex items-center justify-between gap-2">
+    <p class="text-[13px] text-muted">
+      @if (activeCount()) {
+        <span class="text-accent">{{ activeCount() }}</span>
+        {{ activeCount() === 1 ? 'filtro activo' : 'filtros activos' }}
+      } @else {
+        Sin filtros
       }
-    </div>
+    </p>
+    @if (activeCount()) {
+      <button
+        type="button"
+        class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[13px] text-muted transition-colors duration-150 hover:bg-ink/5 hover:text-ink"
+        (click)="clear.emit()"
+      >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+        Limpiar
+      </button>
+    }
+  </div>
 
-    <ul class="space-y-0.5">
-      @for (type of types(); track type.value) {
+  <section class="space-y-2" aria-labelledby="filtro-tipo">
+    <p id="filtro-tipo" class="label-caps">Tipo</p>
+
+    <ul class="space-y-1">
+      @for (type of visibleTypes(); track type.value) {
         <li>
-          <label [class]="typeFilterClass(type.value)">
+          <label [class]="rowClass(isTypeActive(type.value))">
             <input
               type="checkbox"
-              class="h-3.5 w-3.5 shrink-0 accent-accent"
+              class="peer sr-only"
               [checked]="isTypeActive(type.value)"
               (change)="toggleType.emit(type.value)"
             />
+            <span [class]="boxClass(isTypeActive(type.value))" aria-hidden="true">
+              @if (isTypeActive(type.value)) {
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 12 5 5 9-10" />
+                </svg>
+              }
+            </span>
+            <app-project-type-icon
+              [type]="type.value"
+              [size]="15"
+              [class]="isTypeActive(type.value) ? 'text-accent' : 'text-muted'"
+            />
             <span class="flex-1">{{ type.label }}</span>
+            <span class="font-mono text-xs text-muted">{{ type.count }}</span>
           </label>
         </li>
       }
     </ul>
   </section>
 
-  <section class="space-y-3 border-t border-line pt-3">
-    <p class="label-caps text-[13px]">tecnologías</p>
+  <section class="space-y-2 border-t border-line pt-4" aria-labelledby="filtro-tecnologia">
+    <p id="filtro-tecnologia" class="label-caps">Tecnologías</p>
 
-    <div class="relative">
-      <svg
-        class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted"
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <circle cx="10" cy="10" r="6.5" />
-        <path d="m15.5 15.5 4.5 4.5" />
-      </svg>
-      <input
-        type="search"
-        aria-label="Buscar tecnología"
-        placeholder="buscar..."
-        class="field h-8 py-1 pl-8 pr-2 text-[13px]"
-        [value]="query()"
-        (input)="onSearch($event)"
-      />
-    </div>
+    @if (technologies().length > 8) {
+      <div class="relative">
+        <svg
+          class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted"
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="10" cy="10" r="6.5" />
+          <path d="m15.5 15.5 4.5 4.5" />
+        </svg>
+        <input
+          type="search"
+          aria-label="Buscar tecnología"
+          placeholder="Buscar..."
+          class="field h-8 py-1 pl-8 pr-2 text-[13px]"
+          [value]="query()"
+          (input)="onSearch($event)"
+        />
+      </div>
+    }
 
-    <ul class="space-y-0.5">
+    <ul class="space-y-1">
       @for (technology of filteredTechnologies(); track technology.name) {
         <li>
-          <label [class]="filterClass(technology.name)">
+          <label [class]="rowClass(isActive(technology.name))">
             <input
               type="checkbox"
-              class="h-3 w-3 shrink-0 accent-accent"
+              class="peer sr-only"
               [checked]="isActive(technology.name)"
               (change)="toggle.emit(technology.name)"
             />
+            <span [class]="boxClass(isActive(technology.name))" aria-hidden="true">
+              @if (isActive(technology.name)) {
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 12 5 5 9-10" />
+                </svg>
+              }
+            </span>
             <app-tech-icon
               [name]="technology.name"
               [size]="15"
-              [class.text-accent]="isActive(technology.name)"
+              [class]="isActive(technology.name) ? 'text-accent' : 'text-muted'"
             />
             <span class="flex-1 truncate">{{ technology.name }}</span>
-            <span class="text-[13px] text-muted">{{ technology.count }}</span>
+            <span class="font-mono text-xs text-muted">{{ technology.count }}</span>
           </label>
         </li>
       } @empty {
-        <li class="px-1.5 py-2 text-[13px] text-muted">// sin coincidencias</li>
+        <li class="px-2 py-2 text-[13px] text-muted">// sin coincidencias</li>
       }
     </ul>
   </section>

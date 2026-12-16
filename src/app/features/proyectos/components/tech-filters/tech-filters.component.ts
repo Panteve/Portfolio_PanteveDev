@@ -1,10 +1,11 @@
 import { Component, computed, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
-import { ProjectType, ProjectTypeOption, TechnologyFilter } from '../../../../data/projects';
+import { PROJECTS, ProjectType, ProjectTypeOption, TechnologyFilter } from '../../../../data/projects';
+import { ProjectTypeIconComponent } from '../../../../shared/components/project-type-icon/project-type-icon.component';
 import { TechIconComponent } from '../../../../shared/components/tech-icon/tech-icon.component';
 
 @Component({
   selector: 'app-tech-filters',
-  imports: [TechIconComponent],
+  imports: [TechIconComponent, ProjectTypeIconComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './tech-filters.component.html',
 })
@@ -19,6 +20,20 @@ export class TechFiltersComponent {
   readonly clear = output<void>();
 
   protected readonly query = signal('');
+
+  /** Solo los tipos que tienen proyectos, con cuántos hay de cada uno. */
+  protected readonly visibleTypes = computed(() =>
+    this.types()
+      .map((type) => ({
+        ...type,
+        count: PROJECTS.filter((project) => project.tipo === type.value).length,
+      }))
+      .filter((type) => type.count > 0),
+  );
+
+  protected readonly activeCount = computed(
+    () => this.activeTypes().length + this.active().length,
+  );
 
   protected readonly filteredTechnologies = computed(() => {
     const query = this.query().trim().toLowerCase();
@@ -39,22 +54,22 @@ export class TechFiltersComponent {
     return this.active().includes(name);
   }
 
-  protected typeFilterClass(type: ProjectType): string {
+  /** Fila de un filtro: barra de acento a la izquierda cuando está activo. */
+  protected rowClass(active: boolean): string {
     const base =
-      'flex cursor-pointer items-center gap-2 rounded px-1.5 py-1.5 text-[13px] text-muted transition-colors duration-150 hover:bg-ink/5 hover:text-ink';
+      'relative flex cursor-pointer items-center gap-2.5 rounded-md py-1.5 pl-3 pr-2 text-[13px] transition-colors duration-150 before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:transition-colors';
 
-    return this.isTypeActive(type)
-      ? `${base} bg-accent/10 text-ink ring-1 ring-inset ring-accent/40 shadow-[0_0_16px_-10px_rgba(122,162,247,0.55)]`
-      : base;
+    return active
+      ? `${base} bg-accent/10 text-ink before:bg-accent`
+      : `${base} text-muted before:bg-transparent hover:bg-ink/5 hover:text-ink`;
   }
 
-  protected filterClass(name: string): string {
+  /** Casilla propia (la nativa queda oculta pero accesible). */
+  protected boxClass(active: boolean): string {
     const base =
-      'flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[13px] text-muted transition-colors duration-150 hover:bg-ink/5 hover:text-ink';
+      'flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-side';
 
-    return this.isActive(name)
-      ? `${base} bg-accent/10 text-ink ring-1 ring-inset ring-accent/40 shadow-[0_0_16px_-10px_rgba(122,162,247,0.55)]`
-      : base;
+    return active ? `${base} border-accent bg-accent text-bg` : `${base} border-ink/25 bg-transparent`;
   }
 
   protected onSearch(event: Event): void {
