@@ -57,7 +57,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
     .panteve-wordmark {
       display: block;
-      height: 1.5rem;
+      /* Se puede agrandar desde fuera con --wordmark-h (ej. en el inicio). */
+      height: var(--wordmark-h, 1.5rem);
       width: auto;
       color: rgb(var(--text));
     }
