@@ -189,7 +189,10 @@ const CERTIFICACIONES: AboutViewSection[] = [
 const FORMACION: AboutViewSection[] = [...ESTUDIOS, ...CERTIFICACIONES];
 
 const TECNOLOGIAS: AboutViewSection[] = [
-  { title: 'Frontend', tags: ['Angular', 'TypeScript', 'JavaScript', 'HTML y CSS'] },
+  {
+    title: 'Frontend',
+    tags: ['Angular', 'NgRx Signal Store', 'TypeScript', 'JavaScript', 'HTML y CSS', 'Tailwind CSS', 'DaisyUI', 'Electron'],
+  },
   {
     title: 'Backend',
     tags: ['Node.js', 'Express', 'NestJS', 'Python', 'Django', 'Django REST Framework'],
@@ -197,7 +200,7 @@ const TECNOLOGIAS: AboutViewSection[] = [
   { title: 'Móvil y juegos', tags: ['Java', 'Kotlin', 'Android Studio', 'Godot 4 (GDScript)'] },
   { title: 'Calidad y pruebas', tags: ['Cypress', 'SonarQube'] },
   { title: 'Datos', tags: ['SQL', 'PostgreSQL', 'MongoDB', 'Prisma'] },
-  { title: 'Herramientas', tags: ['Git y GitHub', 'Vercel', 'n8n', 'Microsoft Intune'] },
+  { title: 'Herramientas', tags: ['Git y GitHub', 'Docker', 'Vercel', 'n8n', 'Microsoft Intune'] },
 ];
 
 // --- Código que se muestra en modo «Código» --------------------------------
@@ -207,6 +210,9 @@ const README_CODE = `# ${FULL_NAME}
 ${INTRO}
 
 ${RESUMEN}
+
+## Tecnologías
+Angular · TypeScript · Node.js · NestJS · Python · Django · PostgreSQL · Cypress · SonarQube · Java · Kotlin
 
 ## Experiencia
 - **Entelgy Colombia** (ene – jun 2026)
@@ -220,9 +226,6 @@ ${RESUMEN}
 - Ingeniería de Software · Uniempresarial (2025 – actualidad)
 - Técnico en Programación y Servicios para la Nube · SENA
 - Inglés B2 · Cambridge Linguaskill
-
-## Tecnologías
-Angular · TypeScript · Node.js · NestJS · Python · Django · PostgreSQL · Cypress · SonarQube · Java · Kotlin
 `;
 
 const BIO_CODE = `interface Perfil {
@@ -342,9 +345,9 @@ export const README_FILE: AboutFile = {
     highlights: QUICK_FACTS,
     sections: [{ title: 'En pocas palabras', text: RESUMEN, style: 'callout' }],
     groups: [
+      { title: 'Tecnologías', layout: 'tags', sections: TECNOLOGIAS },
       { title: 'Experiencia', layout: 'timeline', sections: EXPERIENCIA },
       { title: 'Formación', layout: 'feature', sections: FORMACION.slice(0, 3) },
-      { title: 'Tecnologías', layout: 'tags', sections: TECNOLOGIAS },
     ],
   },
 };
