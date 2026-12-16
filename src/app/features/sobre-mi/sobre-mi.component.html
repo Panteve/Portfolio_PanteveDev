@@ -9,7 +9,7 @@
       </div>
 
       <div class="p-3">
-        <p class="mb-2 truncate text-[10px] uppercase tracking-[0.16em] text-muted">
+        <p class="mb-2 truncate text-xs uppercase tracking-[0.16em] text-muted">
           ~/portfolio/src
         </p>
 
@@ -41,7 +41,7 @@
                 role="treeitem"
                 [attr.aria-expanded]="isOpen(folder.id)"
                 [attr.data-folder]="folder.id"
-                class="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left text-[11px] text-ink transition-colors duration-150 hover:bg-ink/5"
+                class="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left text-[13px] text-ink transition-colors duration-150 hover:bg-ink/5"
                 (click)="toggleFolder(folder.id)"
               >
                 <app-explorer-icon name="chevron" [open]="isOpen(folder.id)" [size]="12" class="text-muted" />
@@ -78,12 +78,16 @@
     </aside>
 
     <!-- Explorador en acordeón (móvil) -->
-    <div class="border-b border-line bg-surface-0 lg:hidden">
-      <div class="border-b border-line px-4 py-2.5">
-        <p class="label-caps">explorador</p>
-      </div>
+    <details class="group/exp border-b border-line bg-surface-0 lg:hidden">
+      <summary class="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[13px] text-ink">
+        <span class="inline-flex transition-transform duration-150 group-open/exp:rotate-90">
+          <app-explorer-icon name="chevron" [size]="12" class="text-muted" />
+        </span>
+        <span class="label-caps">Archivos</span>
+        <span class="ml-auto truncate text-muted">{{ selected().name }}</span>
+      </summary>
 
-      <div class="divide-y divide-line">
+      <div class="divide-y divide-line border-t border-line">
         <div class="p-2">
           @for (file of rootFiles; track file.id) {
             <button
@@ -100,7 +104,7 @@
         @for (folder of folders; track folder.id) {
           <details class="group" [open]="folder.id === 'bio'">
             <summary
-              class="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-[11px] text-ink"
+              class="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-[13px] text-ink"
             >
               <span class="inline-flex transition-transform duration-150 group-open:rotate-90">
                 <app-explorer-icon name="chevron" [size]="12" class="text-muted" />
@@ -112,7 +116,7 @@
                 <app-explorer-icon name="folder-open" [color]="folderColor(folder.id)" [size]="16" />
               </span>
               <span class="flex-1">{{ folder.label }}</span>
-              <span class="text-[10px] text-muted">{{ folder.files.length }}</span>
+              <span class="text-xs text-muted">{{ folder.files.length }}</span>
             </summary>
 
             <div class="pb-2 pl-8 pr-3">
@@ -130,7 +134,7 @@
           </details>
         }
       </div>
-    </div>
+    </details>
 
     <!-- Editor -->
     <div
@@ -142,7 +146,7 @@
         <div
           role="tablist"
           aria-label="Archivos abiertos"
-          class="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto px-2 pt-2"
+          class="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto px-2 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           @for (file of openTabs(); track file.id) {
             <button
@@ -169,17 +173,17 @@
             </button>
           }
         </div>
-        <span class="flex shrink-0 items-center px-3 text-[10px] text-muted">
+        <span class="hidden shrink-0 items-center px-3 text-xs text-muted sm:flex">
           @if (viewMode() === 'code') {
             {{ lineCount() }} líneas
           } @else {
-            {{ selected().view.sections.length }} secciones
+            {{ sectionCount() }} {{ sectionCount() === 1 ? 'sección' : 'secciones' }}
           }
         </span>
       </div>
 
       <nav
-        class="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface-2/40 px-4 py-1 text-[10px] text-muted"
+        class="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface-2/40 px-4 py-1.5 text-xs text-muted"
         aria-label="Ruta del archivo"
       >
         <div class="flex min-w-0 items-center gap-1.5 overflow-hidden">
@@ -199,25 +203,35 @@
             <span class="text-muted/80">L{{ activeLine() + 1 }}</span>
           }
 
+          <span class="hidden text-muted sm:inline" aria-hidden="true">Ver como</span>
           <div
-            class="inline-flex items-center gap-0.5 rounded border border-line bg-surface-0/60 p-0.5"
+            class="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface-0/70 p-0.5"
             role="group"
-            aria-label="Vista del archivo"
+            aria-label="Ver el archivo como"
           >
             <button
               type="button"
               [class]="viewButtonClass('view')"
               [attr.aria-pressed]="viewMode() === 'view'"
+              title="Ver el contenido formateado"
               (click)="setView('view')"
             >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
               Vista
             </button>
             <button
               type="button"
               [class]="viewButtonClass('code')"
               [attr.aria-pressed]="viewMode() === 'code'"
+              title="Ver el código fuente del archivo"
               (click)="setView('code')"
             >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+              </svg>
               Código
             </button>
           </div>
@@ -225,31 +239,344 @@
       </nav>
 
       @if (viewMode() === 'view') {
-        <div class="doc-view min-h-0 max-h-[540px] flex-1 overflow-auto bg-surface px-5 py-6 lg:max-h-none">
+        <div class="doc-view min-h-0 flex-1 bg-surface px-5 py-6 lg:overflow-auto">
           <article class="mx-auto max-w-[68ch]">
-            <header class="border-b border-line pb-4">
-              <h2 class="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                {{ selected().view.title }}
-              </h2>
-              <p class="mt-2 text-sm leading-7 text-muted">{{ selected().view.intro }}</p>
+            <header class="flex items-start gap-4 border-b border-line pb-6 sm:gap-5">
+              @if (selected().view.showPhoto) {
+                @if (profile.photoUrl) {
+                  <img
+                    [src]="profile.photoUrl"
+                    [alt]="'Foto de ' + profile.firstName + ' ' + profile.lastName"
+                    width="80"
+                    height="80"
+                    class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-accent/60 ring-offset-2 ring-offset-surface sm:h-20 sm:w-20"
+                  />
+                } @else {
+                  <!-- Se reemplaza por la foto al rellenar photoUrl en profile.ts. -->
+                  <div
+                    class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-surface-2 ring-2 ring-accent/60 ring-offset-2 ring-offset-surface sm:h-20 sm:w-20"
+                    role="img"
+                    aria-label="Foto de perfil pendiente"
+                  >
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" class="text-muted/60" aria-hidden="true">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c0-3.3 3.6-6 8-6s8 2.7 8 6" />
+                    </svg>
+                  </div>
+                }
+              }
+              <div class="min-w-0">
+                <h2 class="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
+                  {{ selected().view.title }}<span class="text-accent">.</span>
+                </h2>
+                @if (selected().view.highlights; as highlights) {
+                  <app-quick-facts class="mt-2 block" [facts]="highlights" />
+                }
+                <p class="doc-text mt-3 text-[15px] leading-7">{{ selected().view.intro }}</p>
+              </div>
             </header>
 
-            <div class="mt-5 space-y-5">
-              @for (section of selected().view.sections; track section.title) {
-                <section>
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h3 class="text-sm font-medium text-ink">{{ section.title }}</h3>
-                    @if (section.meta) {
-                      <span class="text-[10px] uppercase tracking-[0.12em] text-muted">
-                        {{ section.meta }}
-                      </span>
-                    }
-                  </div>
-                  <p class="mt-1.5 text-[13px] leading-7 text-muted">{{ section.text }}</p>
-                </section>
-              }
+            <div class="mt-6">
+              <ng-container
+                *ngTemplateOutlet="
+                  sectionsTpl;
+                  context: { $implicit: selected().view.sections, layout: selected().view.layout ?? 'list' }
+                "
+              />
             </div>
+
+            @for (group of selected().view.groups ?? []; track group.title) {
+              <div class="mt-9">
+                <h3 class="flex items-center gap-2 font-mono text-[15px] font-semibold text-ink">
+                  <span class="text-accent" aria-hidden="true">##</span>
+                  {{ group.title }}
+                </h3>
+                <div class="mt-4">
+                  <ng-container
+                    *ngTemplateOutlet="
+                      sectionsTpl;
+                      context: { $implicit: group.sections, layout: group.layout ?? 'list' }
+                    "
+                  />
+                </div>
+              </div>
+            }
           </article>
+
+          <ng-template #sectionsTpl let-sections let-layout="layout">
+            @switch (layout) {
+              @case ('timeline') {
+                <ol class="relative space-y-6 border-l border-line pl-6">
+                  @for (section of sections; track section.title; let i = $index) {
+                    <li class="relative">
+                      <span
+                        class="absolute -left-[29.5px] top-[7px] h-2.5 w-2.5 rounded-full ring-4 ring-surface"
+                        [class]="tone(i).dot"
+                        aria-hidden="true"
+                      ></span>
+                      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                        <h4 class="text-base font-semibold text-ink">{{ section.title }}</h4>
+                        @if (section.meta) {
+                          <span class="rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-xs text-muted">
+                            {{ section.meta }}
+                          </span>
+                        }
+                      </div>
+                      @if (section.text) {
+                        <p class="doc-text mt-1.5 text-[15px] leading-7">{{ section.text }}</p>
+                      }
+                    </li>
+                  }
+                </ol>
+              }
+              @case ('cards') {
+                <div class="grid gap-3 sm:grid-cols-2">
+                  @for (section of sections; track section.title; let i = $index) {
+                    <div class="relative overflow-hidden rounded-lg border border-line bg-surface-2/60 p-4">
+                      <span class="absolute inset-y-0 left-0 w-0.5" [class]="tone(i).dot" aria-hidden="true"></span>
+                      @if (section.meta) {
+                        <p class="font-mono text-xs" [class]="tone(i).text">{{ section.meta }}</p>
+                      }
+                      <h4 class="mt-1 text-[15px] font-semibold leading-6 text-ink">{{ section.title }}</h4>
+                      @if (section.text) {
+                        <p class="doc-text mt-1 text-sm leading-6">{{ section.text }}</p>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              @case ('tags') {
+                <div class="space-y-4">
+                  @for (section of sections; track section.title; let i = $index) {
+                    <div class="grid gap-2 sm:grid-cols-[120px_minmax(0,1fr)] sm:items-start">
+                      <p class="pt-1 font-mono text-xs uppercase tracking-[0.12em]" [class]="tone(i).text">
+                        {{ section.title }}
+                      </p>
+                      <ul class="flex flex-wrap gap-1.5" [attr.aria-label]="section.title">
+                        @for (tag of section.tags ?? []; track tag) {
+                          <li class="rounded-md border px-2 py-0.5 text-[13px] text-ink" [class]="tone(i).tag">
+                            {{ tag }}
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                </div>
+              }
+              @case ('feature') {
+                <div class="space-y-3">
+                  @for (section of sections; track section.title; let i = $index) {
+                    <ng-container *ngTemplateOutlet="featureCard; context: { $implicit: section, i: i }" />
+                  }
+                </div>
+              }
+              @case ('feature-grid') {
+                <div class="grid gap-3 sm:grid-cols-2">
+                  @for (section of sections; track section.title; let i = $index) {
+                    <ng-container *ngTemplateOutlet="featureCard; context: { $implicit: section, i: i, stacked: true }" />
+                  }
+                </div>
+              }
+              @case ('experience') {
+                <ol class="space-y-0">
+                  @for (section of sections; track section.title; let i = $index; let last = $last) {
+                    <li class="flex gap-4">
+                      <div class="flex flex-col items-center">
+                        <span
+                          class="flex h-12 min-w-12 shrink-0 items-center justify-center rounded-lg px-2 font-mono text-sm font-bold tracking-tight"
+                          [class]="tone(i).badge"
+                          aria-hidden="true"
+                        >
+                          {{ section.badge }}
+                        </span>
+                        @if (!last) {
+                          <span class="my-2 w-px flex-1 bg-line" aria-hidden="true"></span>
+                        }
+                      </div>
+                      <div class="min-w-0 flex-1" [class.pb-5]="!last">
+                        <div
+                          class="relative overflow-hidden rounded-xl border border-line bg-surface-2/60 p-4 transition-colors duration-150 hover:border-ink/20"
+                        >
+                          <span
+                            class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl"
+                            [class]="tone(i).glow"
+                            aria-hidden="true"
+                          ></span>
+                          <div class="relative">
+                            <h4 class="text-base font-semibold leading-6 text-ink">{{ section.title }}</h4>
+                            @if (section.subtitle) {
+                              <p class="mt-0.5 text-sm" [class]="tone(i).text">{{ section.subtitle }}</p>
+                            }
+                            @if (section.meta || section.status) {
+                              <p class="mt-1.5 flex flex-wrap items-center gap-x-2 font-mono text-xs text-muted">
+                                @if (section.meta) {
+                                  <span>{{ section.meta }}</span>
+                                }
+                                @if (section.meta && section.status) {
+                                  <span class="text-muted/50" aria-hidden="true">·</span>
+                                }
+                                @if (section.status) {
+                                  <span>{{ section.status.label }}</span>
+                                }
+                              </p>
+                            }
+                            @if (section.items) {
+                              <ul class="mt-3 space-y-1.5">
+                                @for (item of section.items; track item) {
+                                  <li class="doc-text flex gap-2.5 text-[15px] leading-7">
+                                    <span class="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full" [class]="tone(i).dot" aria-hidden="true"></span>
+                                    <span>{{ item }}</span>
+                                  </li>
+                                }
+                              </ul>
+                            } @else if (section.text) {
+                              <p class="doc-text mt-3 text-[15px] leading-7">{{ section.text }}</p>
+                            }
+                            @if (section.tags) {
+                              <ul class="mt-3 flex flex-wrap gap-1.5" [attr.aria-label]="'Áreas: ' + section.title">
+                                @for (tag of section.tags; track tag) {
+                                  <li class="rounded-md border px-2 py-0.5 text-xs text-ink" [class]="tone(i).tag">
+                                    {{ tag }}
+                                  </li>
+                                }
+                              </ul>
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  }
+                </ol>
+              }
+              @case ('iconlist') {
+                <ul class="divide-y divide-line">
+                  @for (section of sections; track section.title; let i = $index) {
+                    <li class="flex gap-4 py-5 first:pt-0 last:pb-0">
+                      <span
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+                        [class]="tone(i).soft"
+                        aria-hidden="true"
+                      >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          @switch (section.icon) {
+                            @case ('automation') {
+                              <path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" />
+                            }
+                            @case ('shield') {
+                              <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" />
+                              <path d="m9 12 2 2 4-4" />
+                            }
+                            @case ('design') {
+                              <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                            }
+                            @case ('code') {
+                              <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
+                            }
+                            @case ('gamepad') {
+                              <rect x="2" y="7" width="20" height="11" rx="5" />
+                              <path d="M7 11v3M5.5 12.5h3M16 12h.01M18 14h.01" />
+                            }
+                          }
+                        </svg>
+                      </span>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                          <h4 class="text-base font-semibold text-ink">{{ section.title }}</h4>
+                          @if (section.tags) {
+                            <ul class="flex flex-wrap gap-1.5" [attr.aria-label]="'Herramientas: ' + section.title">
+                              @for (tag of section.tags; track tag) {
+                                <li class="rounded-md border px-2 py-0.5 font-mono text-xs text-ink" [class]="tone(i).tag">
+                                  {{ tag }}
+                                </li>
+                              }
+                            </ul>
+                          }
+                        </div>
+                        @if (section.text) {
+                          <p class="doc-text mt-1.5 text-[15px] leading-7">{{ section.text }}</p>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+              @default {
+                <div class="space-y-5">
+                  @for (section of sections; track section.title) {
+                    @if (section.style === 'callout') {
+                      <blockquote class="rounded-r-lg border-l-2 border-accent bg-accent/[0.06] px-4 py-3">
+                        <p class="font-mono text-xs text-accent">// {{ section.title.toLowerCase() }}</p>
+                        <p class="mt-1.5 text-[15px] leading-7 text-ink/90">{{ section.text }}</p>
+                      </blockquote>
+                    } @else {
+                      <section>
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                          <h4 class="text-base font-semibold text-ink">{{ section.title }}</h4>
+                          @if (section.meta) {
+                            <span class="rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-xs text-muted">
+                              {{ section.meta }}
+                            </span>
+                          }
+                        </div>
+                        @if (section.text) {
+                          <p class="doc-text mt-1.5 text-[15px] leading-7">{{ section.text }}</p>
+                        }
+                        @if (section.tags) {
+                          <ul class="mt-2 flex flex-wrap gap-1.5" [attr.aria-label]="section.title">
+                            @for (tag of section.tags; track tag) {
+                              <li class="chip">{{ tag }}</li>
+                            }
+                          </ul>
+                        }
+                      </section>
+                    }
+                  }
+                </div>
+              }
+            }
+          </ng-template>
+
+          <ng-template #featureCard let-section let-i="i" let-stacked="stacked">
+            <div
+              class="relative flex h-full gap-4 overflow-hidden rounded-xl border border-line bg-surface-2/60 p-4 transition-colors duration-150 hover:border-ink/20"
+              [class.flex-col]="stacked"
+            >
+              <span
+                class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl"
+                [class]="tone(i).glow"
+                aria-hidden="true"
+              ></span>
+              @if (section.badge) {
+                <span
+                  class="relative flex h-12 min-w-12 shrink-0 items-center justify-center self-start rounded-lg px-2 font-mono text-sm font-bold tracking-tight"
+                  [class]="tone(i).badge"
+                  [class.text-lg]="stacked"
+                  aria-hidden="true"
+                >
+                  {{ section.badge }}
+                </span>
+              }
+              <div class="relative min-w-0 flex-1">
+                <h4 class="text-base font-semibold leading-6 text-ink">{{ section.title }}</h4>
+                @if (section.text) {
+                  <p class="doc-text mt-1 text-sm leading-6">{{ section.text }}</p>
+                }
+                @if (section.meta || section.status) {
+                  <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted">
+                    @if (section.meta) {
+                      <span>{{ section.meta }}</span>
+                    }
+                    @if (section.meta && section.status) {
+                      <span class="text-muted/50" aria-hidden="true">·</span>
+                    }
+                    @if (section.status) {
+                      <span [class.text-green]="section.status.tone === 'active'">{{ section.status.label }}</span>
+                    }
+                  </p>
+                }
+              </div>
+            </div>
+          </ng-template>
         </div>
       } @else {
         <div class="relative min-h-0 max-h-[540px] flex-1 overflow-hidden bg-surface lg:max-h-none">
@@ -274,26 +601,37 @@
       <app-terminal-panel [lines]="terminalLines" />
     </div>
 
-    <!-- Contacto -->
-    <aside class="border-t border-line bg-surface-2 lg:border-t-0" aria-labelledby="contacto-titulo">
+    <!-- Ahora mismo -->
+    <aside class="border-t border-line bg-surface-2 lg:border-t-0" aria-labelledby="ahora-titulo">
       <div class="border-b border-line px-4 py-2.5">
-        <h2 id="contacto-titulo" class="text-[11px] text-muted">// contacto</h2>
+        <h2 id="ahora-titulo" class="text-[13px] text-muted">// ahora mismo</h2>
       </div>
 
-      <div class="p-3">
-        <app-contact-card />
+      <div class="space-y-4 p-4">
+        <dl class="space-y-3">
+          @for (item of now; track item.label) {
+            <div>
+              <dt class="label-caps">{{ item.label }}</dt>
+              <dd class="mt-1 text-[15px] leading-6 text-ink">{{ item.value }}</dd>
+            </div>
+          }
+        </dl>
 
-        <!-- TODO(diego): reemplazar public/assets/cv.pdf por el CV final. -->
-        <a
-          href="/assets/cv.pdf"
-          download
-          class="btn btn-accent mt-3 w-full"
-          aria-label="Descargar CV PDF"
-        >
-          <span aria-hidden="true">↓</span>
-          Descargar CV
-          <span class="text-[10px]">PDF</span>
-        </a>
+        <ul class="space-y-1 border-t border-line pt-3">
+          @for (link of socials; track link.label) {
+            <li>
+              <a
+                [href]="link.url"
+                [attr.target]="link.external ? '_blank' : null"
+                [attr.rel]="link.external ? 'noopener noreferrer' : null"
+                class="focus-ring inline-flex items-center gap-2 rounded py-1 text-[13px] text-muted transition-colors duration-150 hover:text-accent"
+              >
+                <app-icon [name]="link.icon" [size]="14" />
+                {{ link.label }}
+              </a>
+            </li>
+          }
+        </ul>
       </div>
     </aside>
   </div>

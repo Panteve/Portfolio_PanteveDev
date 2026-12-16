@@ -3,16 +3,58 @@ import { PROFILE } from './profile';
 export type AboutFileIcon = 'typescript' | 'json' | 'env' | 'log' | 'markdown';
 export type AboutViewMode = 'view' | 'code';
 
+export type AboutLayout =
+  | 'list'
+  | 'timeline'
+  | 'cards'
+  | 'tags'
+  | 'iconlist'
+  | 'feature'
+  | 'feature-grid'
+  | 'experience';
+export type AboutIcon = 'automation' | 'shield' | 'design' | 'code' | 'gamepad';
+
 export interface AboutViewSection {
   title: string;
   meta?: string;
-  text: string;
+  text?: string;
+  /** 'callout' lo muestra como cita destacada. */
+  style?: 'callout';
+  /** Ícono de la fila en el diseño 'iconlist'. */
+  icon?: AboutIcon;
+  /** Texto corto en el distintivo de color (diseños 'feature' y 'experience'). */
+  badge?: string;
+  /** Rol o cargo (diseño 'experience'). */
+  subtitle?: string;
+  /** Logros en viñetas (diseño 'experience'). */
+  items?: string[];
+  /** Estado que se muestra junto a la fecha (diseños 'feature'). 'active' va en verde. */
+  status?: { label: string; tone: 'active' | 'done' };
+  /** Lista corta que se muestra como etiquetas (ej. tecnologías). */
+  tags?: string[];
+}
+
+export interface AboutViewGroup {
+  title: string;
+  layout?: AboutLayout;
+  sections: AboutViewSection[];
+}
+
+export interface AboutHighlight {
+  label: string;
+  icon: 'location' | 'language' | 'status';
 }
 
 export interface AboutView {
   title: string;
   intro: string;
+  /** Muestra la foto de perfil junto al título. */
+  showPhoto?: boolean;
+  highlights?: AboutHighlight[];
+  /** Cómo se muestran las secciones principales. Por defecto, 'list'. */
+  layout?: AboutLayout;
   sections: AboutViewSection[];
+  groups?: AboutViewGroup[];
 }
 
 export interface AboutFile {
@@ -32,68 +74,258 @@ export interface AboutFolder {
   files: AboutFile[];
 }
 
-const BIO_CODE = `export const diego = {
-  nombre: 'Diego',
-  ubicacion: {
-    ciudad: 'Bogotá',
-    pais: 'Colombia',
+/** Bloque «Ahora mismo» del panel derecho. Lo primero que busca un reclutador. */
+export interface NowItem {
+  label: string;
+  value: string;
+}
+
+export const NOW: NowItem[] = [
+  { label: 'Estado', value: 'En búsqueda de empleo' },
+  { label: 'Enfoque', value: 'Desarrollo de software, QA y soporte TI' },
+  { label: 'Ubicación', value: PROFILE.city },
+  { label: 'Idiomas', value: 'Español nativo · Inglés B2' },
+];
+
+const FULL_NAME = `${PROFILE.firstName} ${PROFILE.lastName}`;
+
+/** Datos rápidos que se muestran en el inicio y en el README. */
+export const QUICK_FACTS: AboutHighlight[] = [
+  { label: PROFILE.city, icon: 'location' },
+  { label: 'Inglés B2', icon: 'language' },
+  { label: 'En búsqueda de empleo', icon: 'status' },
+];
+
+/** Presentación corta del inicio. */
+export const LANDING_INTRO =
+  'Estudiante de Ingeniería de Software y técnico del SENA en Programación y Servicios para la Nube. Busco empleo en desarrollo de software, QA o soporte TI.';
+
+// --- Contenido compartido ---------------------------------------------------
+
+const INTRO =
+  'Estudiante de Ingeniería de Software en Uniempresarial y técnico en Programación y Servicios para la Nube del SENA. Busco empleo en desarrollo de software.';
+
+const RESUMEN =
+  'Me gusta construir software que se use de verdad. He pasado por soporte e infraestructura, por procesos de calidad de software y por atención al cliente, y eso me enseñó a pensar en quien va a usar lo que hago.';
+
+const EXPERIENCIA: AboutViewSection[] = [
+  {
+    title: 'Entelgy Colombia',
+    badge: 'ENT',
+    subtitle: 'Soporte a procesos de desarrollo de software',
+    meta: 'ene – jun 2026',
+    status: { label: '6 meses', tone: 'done' },
+    text: 'Apoyé procesos de desarrollo de software con herramientas Oracle y marcos de calidad basados en CMMI: documentación técnica, trazabilidad de artefactos y seguimiento de actividades dentro de los proyectos.',
+    items: [
+      'Apoyé procesos de desarrollo con herramientas Oracle y marcos de calidad basados en CMMI.',
+      'Elaboré documentación técnica y gestioné la trazabilidad de los artefactos del proyecto.',
+      'Hice seguimiento de las actividades dentro de los proyectos de software.',
+    ],
+    tags: ['Oracle', 'CMMI', 'Documentación técnica'],
   },
-  rol: 'desarrollador full-stack',
-  estado: 'abierto a oportunidades',
-  construyendo: 'POS multisucursal',
-  herramientas: ['Angular', 'NestJS', 'Prisma', 'PostgreSQL', 'Godot', 'Figma'],
-  formacion: {
-    programa: 'Ingeniería de Software',
-    institucion: 'Uniempresarial',
-    estado: 'en curso',
+  {
+    title: 'DJS New World',
+    badge: 'DJS',
+    subtitle: 'Atención al cliente y ventas',
+    meta: 'diciembre 2024, 2025 y 2026',
+    status: { label: 'Temporada de ventas', tone: 'done' },
+    text: 'Atención y asesoría a clientes minoristas y mayoristas, ventas y control de inventario en bodega.',
+    items: [
+      'Atendí y asesoré a clientes minoristas y mayoristas.',
+      'Apoyé el control de inventario, la reposición de mercancía y la organización de la bodega.',
+    ],
+    tags: ['Atención al cliente', 'Ventas', 'Inventario'],
   },
-  enfoque: [
-    'entender el problema antes de elegir el framework',
-    'construir, romper y volver a construir',
+  {
+    title: 'RSec · Expertos en Ciberseguridad',
+    badge: 'RSec',
+    subtitle: 'Aprendiz SENA · soporte e infraestructura TI',
+    meta: 'may – nov 2024',
+    status: { label: '7 meses', tone: 'done' },
+    text: 'Aprendiz SENA. Participé en la migración del directorio activo de la empresa a la nube (enrolamiento de equipos y políticas con Microsoft Intune), di soporte técnico por tickets y desarrollé un prototipo de traducción en tiempo real para llamadas usando herramientas de IA.',
+    items: [
+      'Participé en la migración del directorio activo de toda la empresa a la nube: enrolamiento de equipos y políticas de administración.',
+      'Di soporte técnico a usuarios internos (hardware, software y red) por sistema de tickets.',
+      'Desarrollé un prototipo de traducción en tiempo real durante llamadas usando herramientas de IA.',
+    ],
+    tags: ['Microsoft Intune', 'Soporte TI', 'IA'],
+  },
+];
+
+const ESTUDIOS: AboutViewSection[] = [
+  {
+    title: 'Ingeniería de Software',
+    badge: 'UE',
+    meta: 'ene 2025 – actualidad',
+    text: 'Uniempresarial · Bogotá',
+    status: { label: 'En curso', tone: 'active' },
+  },
+  {
+    title: 'Técnico en Programación y Servicios para la Nube',
+    badge: 'SENA',
+    meta: 'mar 2023 – jun 2024',
+    text: 'SENA · etapa práctica como aprendiz en RSec',
+    status: { label: 'Terminado', tone: 'done' },
+  },
+];
+
+const CERTIFICACIONES: AboutViewSection[] = [
+  {
+    title: 'Inglés',
+    badge: 'B2',
+    meta: 'ago 2023',
+    text: 'Cambridge · examen Linguaskill',
+    status: { label: 'Certificado', tone: 'done' },
+  },
+  {
+    title: 'Manejo de lenguaje SQL',
+    badge: 'SQL',
+    meta: 'feb 2024',
+    text: 'MinTIC y Universidad Distrital',
+    status: { label: '50 horas', tone: 'done' },
+  },
+];
+
+const FORMACION: AboutViewSection[] = [...ESTUDIOS, ...CERTIFICACIONES];
+
+const TECNOLOGIAS: AboutViewSection[] = [
+  { title: 'Frontend', tags: ['Angular', 'TypeScript', 'JavaScript', 'HTML y CSS'] },
+  {
+    title: 'Backend',
+    tags: ['Node.js', 'Express', 'NestJS', 'Python', 'Django', 'Django REST Framework'],
+  },
+  { title: 'Móvil y juegos', tags: ['Java', 'Kotlin', 'Android Studio', 'Godot 4 (GDScript)'] },
+  { title: 'Calidad y pruebas', tags: ['Cypress', 'SonarQube'] },
+  { title: 'Datos', tags: ['SQL', 'PostgreSQL', 'MongoDB', 'Prisma'] },
+  { title: 'Herramientas', tags: ['Git y GitHub', 'Vercel', 'n8n', 'Microsoft Intune'] },
+];
+
+// --- Código que se muestra en modo «Código» --------------------------------
+
+const README_CODE = `# ${FULL_NAME}
+
+${INTRO}
+
+${RESUMEN}
+
+## Experiencia
+- **Entelgy Colombia** (ene – jun 2026)
+  Soporte a procesos de desarrollo con Oracle y CMMI.
+- **DJS New World** (diciembre 2024, 2025 y 2026)
+  Temporada de ventas: atención al cliente e inventario.
+- **RSec** (may – nov 2024) · aprendiz SENA
+  Migración del directorio activo a la nube, soporte e IA.
+
+## Formación
+- Ingeniería de Software · Uniempresarial (2025 – actualidad)
+- Técnico en Programación y Servicios para la Nube · SENA
+- Inglés B2 · Cambridge Linguaskill
+
+## Tecnologías
+Angular · TypeScript · Node.js · NestJS · Python · Django · PostgreSQL · Cypress · SonarQube · Java · Kotlin
+`;
+
+const BIO_CODE = `interface Perfil {
+  nombre: string;
+  rol: string;
+  busca: string[];
+  fortalezas: string[];
+}
+
+export const diego: Perfil = {
+  nombre: '${FULL_NAME}',
+  rol: 'estudiante de Ingeniería de Software',
+  busca: ['desarrollo de software', 'QA', 'soporte TI'],
+  fortalezas: [
+    'aprendo rápido y me adapto a nuevos equipos',
+    'pienso en quien va a usar lo que construyo',
+    'documento y dejo trazabilidad de lo que hago',
   ],
 };
-`;
 
-const README_CODE = `# Hola, soy Diego
+// Así abordo un problema nuevo.
+export function resolver(problema: Problema): Solucion {
+  const contexto = entender(problema); // primero el porqué
+  let solucion = construir(contexto); // después el cómo
 
-Desarrollador de software en Bogotá, Colombia.
+  while (!probar(solucion)) {
+    solucion = mejorar(solucion); // pruebas y revisión de código
+  }
 
-## Quién soy
-Estudiante de Ingeniería de Software y desarrollador de software.
-Me gusta entender cómo funcionan las cosas y construir herramientas
-que resuelvan problemas reales.
-
-## Qué hago
-Diseño y desarrollo aplicaciones web, de escritorio y videojuegos.
-Trabajo desde la interfaz hasta la base de datos, cuidando que el
-resultado sea claro y fácil de usar.
-
-## Dónde estoy
-Vivo en Bogotá, Colombia. Estoy abierto a oportunidades para seguir
-aprendiendo y aportar en equipos de tecnología.
-`;
-
-const INTERESTS_CODE = `# Lo que hago cuando no estoy en clase.
-VIDEOJUEGOS="desarrollo con Godot"
-AUTOMATIZACION="flujos con n8n"
-CIBERSEGURIDAD="aprendizaje continuo"
-DISENO="interfaces y experiencia"
-`;
-
-const EDUCATION_CODE = `{
-  "programa": "Ingeniería de Software",
-  "institucion": "Uniempresarial",
-  "ciudad": "Bogotá, Colombia",
-  "estado": "en curso",
-  "finalizado": false
+  return documentar(solucion); // para que otro lo pueda mantener
 }
 `;
 
-const EXPERIENCE_CODE = `$ git log --oneline --date=short
-e4c1a9d (2026-06-30) Entelgy Colombia
-b7d2f01 (2025-12-31) DJS New World
-a3c6e54 (2024-11-29) RSec · aprendiz SENA
+const INTERESTS_CODE = `# intereses.env
+# Lo que hago cuando no estoy en clase.
+
+# Automatización
+AUTOMATIZACION_HERRAMIENTAS="n8n, APIs, webhooks, Termux"
+AUTOMATIZACION_EJEMPLO="bot que avisa en WhatsApp los cambios del repo del equipo"
+
+# Ciberseguridad
+CIBERSEGURIDAD_HERRAMIENTAS="Kali Linux, Nmap, oledump"
+CIBERSEGURIDAD_EJEMPLO="informes de vulnerabilidades y análisis forense"
+
+# Diseño de interfaces
+DISENO_HERRAMIENTAS="Figma, heurísticas de Nielsen"
+DISENO_EJEMPLO="auditoría de usabilidad del sitio de TransMilenio"
+
+# Software para uso personal
+PERSONAL_HERRAMIENTAS="la que mejor encaje con el problema"
+PERSONAL_MOTIVO="resolver algo de mi día a día o probar algo que me dio curiosidad"
+
+# Videojuegos
+VIDEOJUEGOS_HERRAMIENTAS="Godot 4, GDScript"
+VIDEOJUEGOS_EJEMPLO="juego 3D de puntería hecho en equipo"
 `;
+
+const EDUCATION_CODE = `[
+  {
+    "programa": "Ingeniería de Software",
+    "institucion": "Uniempresarial",
+    "desde": 2025,
+    "estado": "en curso"
+  },
+  {
+    "programa": "Técnico en Programación y Servicios para la Nube",
+    "institucion": "SENA",
+    "periodo": "2023 – 2024",
+    "estado": "terminado"
+  },
+  {
+    "certificacion": "Inglés B2",
+    "entidad": "Cambridge (Linguaskill)",
+    "anio": 2023
+  },
+  {
+    "curso": "Manejo de lenguaje SQL",
+    "entidad": "MinTIC y Universidad Distrital",
+    "horas": 50
+  }
+]
+`;
+
+const EXPERIENCE_CODE = `$ git log --date=short
+
+commit e4c1a9d  (2026-01 → 2026-06)
+    Entelgy Colombia · soporte a procesos de desarrollo
+    - herramientas Oracle y marcos de calidad CMMI
+    - documentación técnica y trazabilidad de artefactos
+
+commit b7d2f01  (diciembre 2024, 2025 y 2026)
+    DJS New World · temporada de ventas
+    - asesoría a clientes minoristas y mayoristas
+    - control de inventario y bodega
+
+commit a3c6e54  (2024-05 → 2024-11)
+    RSec · aprendiz SENA, soporte e infraestructura TI
+    - migración del directorio activo a la nube (Intune)
+    - soporte técnico por tickets
+    - prototipo de traducción en tiempo real con IA
+`;
+
+// --- Archivos ---------------------------------------------------------------
 
 export const README_FILE: AboutFile = {
   id: 'readme',
@@ -104,21 +336,15 @@ export const README_FILE: AboutFile = {
   defaultMode: 'view',
   code: README_CODE,
   view: {
-    title: `Hola, soy ${PROFILE.firstName}`,
-    intro: `Desarrollador de software en ${PROFILE.city}.`,
-    sections: [
-      {
-        title: 'Quién soy',
-        text: 'Soy estudiante de Ingeniería de Software y desarrollador de software. Me gusta entender cómo funcionan las cosas y construir herramientas que resuelvan problemas reales.',
-      },
-      {
-        title: 'Qué hago',
-        text: 'Diseño y desarrollo aplicaciones web, de escritorio y videojuegos. Trabajo desde la interfaz hasta la base de datos, cuidando que el resultado sea claro y fácil de usar.',
-      },
-      {
-        title: 'Dónde estoy',
-        text: `Vivo en ${PROFILE.city}. Estoy abierto a oportunidades para seguir aprendiendo y aportar en equipos de tecnología.`,
-      },
+    title: FULL_NAME,
+    intro: INTRO,
+    showPhoto: true,
+    highlights: QUICK_FACTS,
+    sections: [{ title: 'En pocas palabras', text: RESUMEN, style: 'callout' }],
+    groups: [
+      { title: 'Experiencia', layout: 'timeline', sections: EXPERIENCIA },
+      { title: 'Formación', layout: 'feature', sections: FORMACION.slice(0, 3) },
+      { title: 'Tecnologías', layout: 'tags', sections: TECNOLOGIAS },
     ],
   },
 };
@@ -136,23 +362,32 @@ export const ABOUT_FOLDERS: AboutFolder[] = [
         folderId: 'bio',
         icon: 'typescript',
         language: 'TypeScript',
-        defaultMode: 'code',
+        defaultMode: 'view',
         code: BIO_CODE,
         view: {
-          title: `${PROFILE.firstName}`,
-          intro: `Desarrollador de software en ${PROFILE.city}.`,
+          title: 'Cómo trabajo',
+          intro: 'Lo que me importa cuando construyo algo, sea en un equipo de desarrollo, de calidad o de soporte.',
+          layout: 'cards',
           sections: [
             {
-              title: 'Perfil',
-              text: 'Estudiante de Ingeniería de Software y desarrollador de software. Me interesa convertir problemas reales en herramientas simples de usar.',
+              title: 'Entender antes de construir',
+              meta: '01',
+              text: 'Antes de elegir una tecnología quiero saber qué problema resuelvo y para quién.',
             },
             {
-              title: 'Forma de trabajo',
-              text: 'Prefiero entender el problema antes de elegir la tecnología. Construyo, pruebo y mejoro hasta que la solución se siente clara.',
+              title: 'Probar lo que hago',
+              meta: '02',
+              text: 'Pruebo y reviso el código antes de darlo por terminado.',
             },
             {
-              title: 'Ahora',
-              text: 'Estoy construyendo un sistema de punto de venta para varias sucursales y sigo abierto a oportunidades.',
+              title: 'Pensar en quien lo usa',
+              meta: '03',
+              text: 'El soporte técnico y la atención al cliente me enseñaron a ver el software desde el otro lado.',
+            },
+            {
+              title: 'Dejarlo claro para otros',
+              meta: '04',
+              text: 'Documento y dejo trazabilidad, como aprendí trabajando con marcos de calidad CMMI en Entelgy.',
             },
           ],
         },
@@ -173,27 +408,38 @@ export const ABOUT_FOLDERS: AboutFolder[] = [
         code: INTERESTS_CODE,
         view: {
           title: 'Intereses',
-          intro: 'Lo que hago cuando no estoy en clase.',
+          intro: 'Lo que hago cuando no estoy en clase, con un ejemplo de cada cosa.',
+          layout: 'iconlist',
           sections: [
             {
-              title: 'Videojuegos',
-              meta: 'Desarrollo',
-              text: 'Diseño y programo videojuegos. Me gusta pensar en cómo se siente jugar y en las pequeñas decisiones que hacen que una experiencia funcione.',
-            },
-            {
               title: 'Automatización',
-              meta: 'Flujos de trabajo',
-              text: 'Conecto herramientas para que las tareas repetitivas se hagan solas y pueda dedicar más tiempo a lo importante.',
+              icon: 'automation',
+              tags: ['n8n', 'Termux'],
+              text: 'Armé un bot que avisa en el grupo de WhatsApp de mi equipo cada vez que hay cambios en nuestro repositorio. Corre en un celular viejo.',
             },
             {
               title: 'Ciberseguridad',
-              meta: 'Aprendizaje continuo',
-              text: 'Me interesa entender cómo funcionan los sistemas por dentro y cómo protegerlos sin complicar su uso.',
+              icon: 'shield',
+              tags: ['Kali Linux', 'Nmap'],
+              text: 'Escaneo máquinas vulnerables, documento lo que encuentro con su severidad y propongo cómo protegerlas. También hago laboratorios de análisis forense.',
             },
             {
-              title: 'Diseño',
-              meta: 'Interfaces',
-              text: 'Disfruto crear interfaces que se entiendan rápido, con información clara y sin ruido innecesario.',
+              title: 'Diseño de interfaces',
+              icon: 'design',
+              tags: ['Figma'],
+              text: 'Evalúo la usabilidad de sitios reales con las heurísticas de Nielsen y propongo correcciones en Figma, como hice con el sitio de TransMilenio.',
+            },
+            {
+              title: 'Software para uso personal',
+              icon: 'code',
+              tags: ['Cualquier stack'],
+              text: 'Si algo de mi día a día se puede resolver con código, o simplemente me da curiosidad, lo construyo. Puede terminar siendo una app móvil, una web o un script: elijo la tecnología según lo que necesite.',
+            },
+            {
+              title: 'Videojuegos',
+              icon: 'gamepad',
+              tags: ['Godot 4'],
+              text: 'Con mi equipo hice un juego 3D de entrenamiento de puntería, publicado para jugar en el navegador.',
             },
           ],
         },
@@ -213,18 +459,12 @@ export const ABOUT_FOLDERS: AboutFolder[] = [
         defaultMode: 'view',
         code: EDUCATION_CODE,
         view: {
-          title: 'Ingeniería de Software',
-          intro: 'Uniempresarial · Bogotá, Colombia',
-          sections: [
-            {
-              title: 'Estado',
-              meta: 'En curso',
-              text: 'Actualmente curso el pregrado de Ingeniería de Software. La formación combina fundamentos de programación, diseño de sistemas y trabajo en equipo.',
-            },
-            {
-              title: 'Qué estoy aprendiendo',
-              text: 'Diseño de software, bases de datos, desarrollo web y buenas prácticas para construir productos mantenibles.',
-            },
+          title: 'Formación',
+          intro: 'Lo que he estudiado y las certificaciones que tengo.',
+          sections: [],
+          groups: [
+            { title: 'Estudios', layout: 'feature', sections: ESTUDIOS },
+            { title: 'Certificaciones y cursos', layout: 'feature-grid', sections: CERTIFICACIONES },
           ],
         },
       },
@@ -244,24 +484,9 @@ export const ABOUT_FOLDERS: AboutFolder[] = [
         code: EXPERIENCE_CODE,
         view: {
           title: 'Experiencia',
-          intro: 'Etapas en las que he aprendido haciendo.',
-          sections: [
-            {
-              title: 'Entelgy Colombia',
-              meta: 'enero — junio 2026',
-              text: 'Experiencia profesional en desarrollo de software dentro de un equipo de tecnología.',
-            },
-            {
-              title: 'DJS New World',
-              meta: 'temporada 2024-2025',
-              text: 'Desarrollo de videojuegos y experiencias interactivas.',
-            },
-            {
-              title: 'RSec',
-              meta: 'mayo — noviembre 2024',
-              text: 'Formación práctica en desarrollo de software como aprendiz.',
-            },
-          ],
+          intro: 'Dónde he trabajado y qué hice en cada lugar.',
+          layout: 'experience',
+          sections: EXPERIENCIA,
         },
       },
     ],

@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { SeoService } from '../../core/services/seo.service';
 import {
   ABOUT_FILES,
@@ -16,15 +17,41 @@ import {
   ABOUT_ROOT_FILES,
   AboutFile,
   AboutViewMode,
+  NOW,
 } from '../../data/about';
 import { PROJECTS } from '../../data/projects';
-import { EDUCATION, EXPERIENCE, INTERESTS, PROFILE } from '../../data/profile';
+import { EDUCATION, EXPERIENCE, INTERESTS, PROFILE, SOCIAL_LINKS } from '../../data/profile';
 import { CodeBlockComponent } from '../../shared/components/code-block/code-block.component';
 import { CodeMinimapComponent } from '../../shared/components/code-minimap/code-minimap.component';
-import { ContactCardComponent } from '../../shared/components/contact-card/contact-card.component';
 import { ExplorerIconComponent } from '../../shared/components/explorer-icon/explorer-icon.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
+import { QuickFactsComponent } from '../../shared/components/quick-facts/quick-facts.component';
 import { TerminalPanelComponent } from '../../shared/components/terminal-panel/terminal-panel.component';
 import type { TerminalLine } from '../../shared/components/terminal-panel/terminal-panel.component';
+
+/** Colores que se reparten en orden entre los elementos del README. */
+const TONES = [
+  {
+    dot: 'bg-accent', text: 'text-accent', tag: 'border-accent/30 bg-accent/10', soft: 'bg-accent/10 text-accent',
+    badge: 'bg-accent/15 text-accent ring-1 ring-inset ring-accent/35',
+    glow: 'bg-accent/25',
+  },
+  {
+    dot: 'bg-accent-2', text: 'text-accent-2', tag: 'border-accent-2/30 bg-accent-2/10', soft: 'bg-accent-2/10 text-accent-2',
+    badge: 'bg-accent-2/15 text-accent-2 ring-1 ring-inset ring-accent-2/35',
+    glow: 'bg-accent-2/25',
+  },
+  {
+    dot: 'bg-warm', text: 'text-warm', tag: 'border-warm/30 bg-warm/10', soft: 'bg-warm/10 text-warm',
+    badge: 'bg-warm/15 text-warm ring-1 ring-inset ring-warm/35',
+    glow: 'bg-warm/25',
+  },
+  {
+    dot: 'bg-green', text: 'text-green', tag: 'border-green/30 bg-green/10', soft: 'bg-green/10 text-green',
+    badge: 'bg-green/15 text-green ring-1 ring-inset ring-green/35',
+    glow: 'bg-green/25',
+  },
+] as const;
 
 const TREE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'ArrowRight', 'ArrowLeft'];
 
@@ -40,10 +67,12 @@ const FOLDER_COLORS: Record<string, string> = {
   selector: 'app-sobre-mi',
   host: { class: 'flex min-h-0 flex-col lg:h-[calc(100dvh-5.625rem)] lg:flex-none' },
   imports: [
+    NgTemplateOutlet,
     CodeBlockComponent,
     CodeMinimapComponent,
-    ContactCardComponent,
     ExplorerIconComponent,
+    IconComponent,
+    QuickFactsComponent,
     TerminalPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -52,6 +81,13 @@ const FOLDER_COLORS: Record<string, string> = {
 export class SobreMiComponent {
   protected readonly folders = ABOUT_FOLDERS;
   protected readonly rootFiles = ABOUT_ROOT_FILES;
+  protected readonly profile = PROFILE;
+  protected readonly now = NOW;
+  protected readonly socials = SOCIAL_LINKS;
+
+  protected tone(index: number) {
+    return TONES[index % TONES.length];
+  }
 
   protected readonly selected = signal<AboutFile>(ABOUT_FILES[0]);
   protected readonly openTabs = signal<AboutFile[]>([...ABOUT_FILES]);
@@ -71,6 +107,10 @@ export class SobreMiComponent {
     }
 
     return this.folders.find((folder) => folder.id === file.folderId)?.label ?? 'src';
+  });
+  protected readonly sectionCount = computed(() => {
+    const view = this.selected().view;
+    return view.sections.length + (view.groups?.length ?? 0);
   });
   protected readonly lineCount = computed(() => this.selected().code.split('\n').length);
   protected readonly displayedCode = signal('');
@@ -200,11 +240,12 @@ export class SobreMiComponent {
   }
 
   protected viewButtonClass(mode: AboutViewMode): string {
-    const base = 'rounded px-2 py-0.5 text-[10px] transition-colors duration-150';
+    const base =
+      'inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[13px] font-medium transition-colors duration-150';
 
     return this.viewMode() === mode
-      ? `${base} bg-accent/10 text-ink ring-1 ring-inset ring-accent/20`
-      : `${base} text-muted hover:text-ink`;
+      ? `${base} bg-accent text-bg shadow-sm`
+      : `${base} text-muted hover:bg-ink/5 hover:text-ink`;
   }
 
   private modeFor(file: AboutFile): AboutViewMode {
@@ -288,7 +329,7 @@ export class SobreMiComponent {
 
   protected tabClass(file: AboutFile): string {
     const base =
-      'flex shrink-0 items-center gap-1.5 rounded-t border border-b-0 px-3 py-1.5 text-[11px] transition-colors duration-150';
+      'flex shrink-0 items-center gap-1.5 rounded-t border border-b-0 px-3 py-1.5 text-[13px] transition-colors duration-150';
 
     return this.selected().id === file.id
       ? `${base} border-line bg-surface text-ink ring-1 ring-inset ring-accent/25 shadow-[0_0_22px_-10px_rgba(122,162,247,0.55)]`
@@ -317,7 +358,7 @@ export class SobreMiComponent {
 
   protected fileClass(file: AboutFile): string {
     const base =
-      'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[11px] transition-colors duration-150';
+      'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] transition-colors duration-150';
 
     return this.selected().id === file.id
       ? `${base} bg-accent/10 text-ink ring-1 ring-inset ring-accent/30 shadow-[0_0_18px_-8px_rgba(122,162,247,0.5)]`
