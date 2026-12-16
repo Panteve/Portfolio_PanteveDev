@@ -11,12 +11,12 @@ import { PROFILE, SOCIAL_LINKS } from '../../../data/profile';
       >
         <div class="flex min-w-0 items-center gap-2">
           <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-          <p class="truncate text-[11px] text-ink">contacto.sh</p>
+          <p class="truncate text-[13px] text-ink">contacto.sh</p>
         </div>
-        <span class="shrink-0 text-[10px] text-muted">bash</span>
+        <span class="shrink-0 text-xs text-muted">bash</span>
       </header>
 
-      <div class="space-y-0.5 px-2 py-2 text-[11px] leading-5">
+      <div class="space-y-0.5 px-2 py-2 text-[13px] leading-5">
         <p class="px-1.5 text-muted"><span class="text-accent">$</span> ./contacto.sh</p>
 
         @for (link of contactLinks; track link.command) {
@@ -27,7 +27,7 @@ import { PROFILE, SOCIAL_LINKS } from '../../../data/profile';
             class="group flex items-center gap-2 rounded px-1.5 py-0.5 transition-colors duration-150 hover:bg-ink/5"
           >
             <span class="shrink-0 text-accent/70" aria-hidden="true">›</span>
-            <span class="w-14 shrink-0 text-[10px] text-muted">{{ link.command }}</span>
+            <span class="w-14 shrink-0 text-xs text-muted">{{ link.command }}</span>
             <span class="truncate text-ink transition-colors group-hover:text-accent">
               {{ link.value }}
             </span>
@@ -36,7 +36,7 @@ import { PROFILE, SOCIAL_LINKS } from '../../../data/profile';
       </div>
 
       <footer
-        class="flex items-center justify-between gap-2 border-t border-line px-3 py-2 text-[10px] text-muted"
+        class="flex items-center justify-between gap-2 border-t border-line px-3 py-2 text-xs text-muted"
       >
         <span class="truncate">// {{ profile.city }}</span>
         <span class="shrink-0">bash · UTF-8</span>

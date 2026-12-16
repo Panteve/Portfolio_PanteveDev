@@ -13,7 +13,7 @@ export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'portfolio-theme';
 const THEME_COLORS: Record<Theme, string> = {
-  light: '#e1e2e7',
+  light: '#eef0f5',
   dark: '#16161e',
 };
 
@@ -29,7 +29,7 @@ export class ThemeService implements OnDestroy {
   private readonly storedTheme = this.readStoredTheme();
   private readonly manualChoice = signal(this.storedTheme !== null);
   private readonly themeState = signal<Theme>(this.resolveInitialTheme());
-  private transitionTimeout: number | undefined;
+  private transitionFrame: number | undefined;
 
   readonly theme = this.themeState.asReadonly();
   readonly isDark = computed(() => this.themeState() === 'dark');
@@ -45,8 +45,8 @@ export class ThemeService implements OnDestroy {
   ngOnDestroy(): void {
     this.mediaQuery?.removeEventListener('change', this.onSystemThemeChange);
 
-    if (this.transitionTimeout !== undefined) {
-      window.clearTimeout(this.transitionTimeout);
+    if (this.transitionFrame !== undefined) {
+      cancelAnimationFrame(this.transitionFrame);
     }
   }
 
@@ -63,9 +63,13 @@ export class ThemeService implements OnDestroy {
 
   private applyTheme(theme: Theme, animate: boolean): void {
     const root = this.document.documentElement;
+    const instant = animate && this.isBrowser;
 
-    if (animate && this.isBrowser) {
-      this.startThemeTransition(root);
+    // Se apagan todas las transiciones mientras cambia el tema para que la
+    // página entera cambie en el mismo cuadro. Con una transición global, las
+    // zonas con mucho contenido (el editor) se recalculaban más tarde que el resto.
+    if (instant) {
+      root.classList.add('theme-switching');
     }
 
     root.dataset['theme'] = theme;
@@ -73,19 +77,26 @@ export class ThemeService implements OnDestroy {
 
     const themeColor = this.document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     themeColor?.setAttribute('content', THEME_COLORS[theme]);
+
+    if (instant) {
+      this.restoreTransitions(root);
+    }
   }
 
-  private startThemeTransition(root: HTMLElement): void {
-    root.classList.add('theme-transition');
+  private restoreTransitions(root: HTMLElement): void {
+    // Forzar el cálculo de estilos con las transiciones apagadas.
+    void window.getComputedStyle(root).backgroundColor;
 
-    if (this.transitionTimeout !== undefined) {
-      window.clearTimeout(this.transitionTimeout);
+    if (this.transitionFrame !== undefined) {
+      cancelAnimationFrame(this.transitionFrame);
     }
 
-    this.transitionTimeout = window.setTimeout(() => {
-      root.classList.remove('theme-transition');
-      this.transitionTimeout = undefined;
-    }, 180);
+    this.transitionFrame = requestAnimationFrame(() => {
+      this.transitionFrame = requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+        this.transitionFrame = undefined;
+      });
+    });
   }
 
   private readonly onSystemThemeChange = (event: MediaQueryListEvent): void => {

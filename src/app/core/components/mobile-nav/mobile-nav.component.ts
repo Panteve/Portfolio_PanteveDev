@@ -19,7 +19,7 @@ import { NAV_TABS } from '../../../data/navigation';
             #rla="routerLinkActive"
             [routerLinkActiveOptions]="{ exact: !!tab.exact }"
             [attr.aria-current]="rla.isActive ? 'page' : null"
-            class="flex flex-col items-center gap-1.5 py-2.5 text-[10px] text-muted transition-colors duration-150"
+            class="flex flex-col items-center gap-1.5 py-2.5 text-xs text-muted transition-colors duration-150"
           >
             <span class="h-1 w-4 rounded-full bg-current opacity-40" aria-hidden="true"></span>
             {{ tab.label }}

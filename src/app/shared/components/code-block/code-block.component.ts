@@ -15,7 +15,7 @@ import { highlightCode, tokenClass } from '../../utils/highlight';
           >
             @if (showLineNumbers()) {
               <span
-                class="w-10 shrink-0 select-none pr-3 text-right text-[11px] text-muted"
+                class="w-10 shrink-0 select-none pr-3 text-right text-xs text-muted"
                 aria-hidden="true"
                 >{{ $index + 1 }}</span
               >

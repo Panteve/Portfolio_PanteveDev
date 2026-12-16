@@ -20,7 +20,7 @@ export interface TerminalLine {
         <div class="flex min-w-0 flex-1 items-end gap-1 px-2 pt-1.5">
           <button
             type="button"
-            class="flex shrink-0 items-center gap-1.5 rounded-t border border-b-0 border-line bg-surface-0 px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] text-ink ring-1 ring-inset ring-accent/20 shadow-[0_0_18px_-10px_rgba(122,162,247,0.5)]"
+            class="flex shrink-0 items-center gap-1.5 rounded-t border border-b-0 border-line bg-surface-0 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-ink ring-1 ring-inset ring-accent/20 shadow-[0_0_18px_-10px_rgba(122,162,247,0.5)]"
             [attr.aria-expanded]="open()"
             aria-controls="terminal-output"
             (click)="toggle()"
@@ -30,7 +30,7 @@ export interface TerminalLine {
           </button>
         </div>
 
-        <span class="flex shrink-0 items-center px-3 text-[10px] text-muted">bash</span>
+        <span class="flex shrink-0 items-center px-3 text-xs text-muted">bash</span>
 
         <button
           type="button"
@@ -125,7 +125,7 @@ export class TerminalPanelComponent {
   }
 
   protected lineClass(line: TerminalLine): string {
-    const base = 'min-h-4 whitespace-pre-wrap break-words text-[11px] leading-4';
+    const base = 'min-h-4 whitespace-pre-wrap break-words text-[13px] leading-5';
 
     switch (line.tone) {
       case 'command':
